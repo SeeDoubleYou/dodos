@@ -23,6 +23,7 @@ export const TREBUCHET = {
   range: 950,
   arc: 130,
 };
+export const NUKE = { fuse: 1.6, apart: 0.12, crater: 40 };
 export const PORTAL_TIME = 0.35;
 export const RELEASE_EVERY = 1.5;
 

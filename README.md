@@ -29,18 +29,19 @@ goes extinct again.
 | 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will scream                     |
 | 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher |
 
-Steel cannot be dug. The sea cannot be swum.
+Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. The sea cannot be swum.
 
 ## Controls
 
-| Input                                                    | Action                                      |
-| -------------------------------------------------------- | ------------------------------------------- |
-| Click                                                    | Give the chosen tool to a dodo, or place it |
-| Arrow keys, A and D, mouse wheel, or drag the background | Look around                                 |
-| P or Escape                                              | Pause                                       |
-| F                                                        | Three times faster                          |
-| R                                                        | Restart the level                           |
-| M / N                                                    | Mute everything / music on or off           |
+| Input                                                    | Action                                                    |
+| -------------------------------------------------------- | --------------------------------------------------------- |
+| Click                                                    | Give the chosen tool to a dodo, or place it               |
+| Arrow keys, A and D, mouse wheel, or drag the background | Look around                                               |
+| P or Escape                                              | Pause                                                     |
+| F                                                        | Three times faster                                        |
+| X, twice                                                 | Nuke everybody who is left, for when only blockers remain |
+| R                                                        | Restart the level                                         |
+| M / N                                                    | Mute everything / music on or off                         |
 
 The game is made for a computer. Touch works too, best with the phone sideways,
 but it has not been tuned on real devices.

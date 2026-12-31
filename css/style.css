@@ -125,6 +125,12 @@ button:focus-visible {
 #fast[aria-pressed='true'] {
   background: var(--gold);
 }
+#nuke[aria-pressed='true'] {
+  background: #e8806c;
+}
+#nuke:disabled {
+  opacity: 0.5;
+}
 
 #hint {
   position: fixed;

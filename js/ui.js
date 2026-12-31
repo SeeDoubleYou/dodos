@@ -119,6 +119,11 @@ export function hud() {
     `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left, ${out ? `${out} still in the egg` : 'egg is empty'}`,
     (v) => ($('clock').textContent = v),
   );
+  put('nuke', world.nuked ? 'Oh dear' : game.nukeArmed ? 'Sure?' : 'Nuke', (v) => {
+    $('nuke').textContent = v;
+    $('nuke').setAttribute('aria-pressed', v === 'Sure?');
+    $('nuke').disabled = world.nuked;
+  });
   put('fast', game.fast, (v) => $('fast').setAttribute('aria-pressed', v));
   const halfPair = world.ports.some((p) => !p.pair);
   for (const b of $('tools').children) {

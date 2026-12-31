@@ -3,8 +3,9 @@ import { LEVELS } from '../levels.js';
 import { showWorld } from '../render/draw.js';
 import { buildLevels, buildTools, hint, setState, showPanel } from '../ui.js';
 import { store } from '../utils.js';
+import { nuke } from './dodo.js';
 import { game } from './state.js';
-import { createWorld, outcome } from './world.js';
+import { createWorld, onlyBlockers, outcome } from './world.js';
 
 const WINS = [
   'Not extinct today',
@@ -32,6 +33,7 @@ export function startLevel(i) {
   game.level = i;
   game.world = createWorld(LEVELS[i]);
   game.fast = false;
+  disarm();
   showWorld(game.world);
   game.tool = null;
   buildTools(pickTool);
@@ -42,6 +44,31 @@ export const restart = () => startLevel(game.level);
 
 export function pickTool(id) {
   if (id in game.world.level.tools) game.tool = game.tool === id ? null : id;
+}
+
+let armTimer;
+const disarm = () => {
+  clearTimeout(armTimer);
+  game.nukeArmed = false;
+};
+/** Ask once by arming the button, so that a stray click does not cost a flock. */
+export function pressNuke() {
+  if (game.state !== 'play' || game.world.nuked) return;
+  if (game.nukeArmed) {
+    disarm();
+    hint('');
+    return nuke(game.world);
+  }
+  game.nukeArmed = true;
+  armTimer = setTimeout(disarm, 3000);
+}
+
+let hintedWorld = null;
+/** Say once that blockers will not go home by themselves. */
+function hintBlockers() {
+  if (hintedWorld === game.world || !onlyBlockers(game.world)) return;
+  hintedWorld = game.world;
+  hint('Only blockers are left. Release them with the Block tool, or press Nuke twice.', 10);
 }
 
 export function togglePause() {
@@ -59,7 +86,7 @@ export function togglePause() {
 export function checkEnd() {
   const { world, level } = game,
     result = outcome(world);
-  if (!result) return;
+  if (!result) return hintBlockers();
   const { count, need } = world.level,
     won = result === 'won',
     last = level === LEVELS.length - 1,

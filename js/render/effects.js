@@ -25,6 +25,10 @@ const EFFECTS = {
     shout(pick(['BLUB!', 'PLOP!', 'GLUG!']), x, y - 60);
     burst(x, y - 10, WATER, { n: 26, up: 330, speed: 170 });
   },
+  pop: ({ x, y, id }) => {
+    shout(pick(['POP!', 'POOF!', 'KABLAM!', 'BYE!']), x, y - 70);
+    burst(x, y - 36, [...feathers(id), ...PARTY], { n: 30, speed: 420, gravity: 260, life: 1.6 });
+  },
   home: ({ x, y }) => burst(x, y - 60, PARTY, { n: 16, gravity: 300 }),
   bounce: ({ x, y }) => shout('BOING!', x, y - 70),
   bonk: ({ x, y }) => shout('BONK!', x, y - 80),

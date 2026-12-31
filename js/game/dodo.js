@@ -1,6 +1,6 @@
 import * as C from '../config.js';
 import { boardTrebuchet, bounceOn, enterPortal } from './gadgets.js';
-import { emit, solid } from './world.js';
+import { emit, isActive, solid } from './world.js';
 
 const GROUND_JOBS = ['walk', 'dig', 'bash', 'build', 'block'];
 
@@ -28,12 +28,24 @@ const steelAhead = (world, dodo) =>
 export function canAssign(world, dodo, tool) {
   if (dodo.state === 'block' && tool === 'block') return true; // lets the crowd go again
   if (!world.tools[tool]) return false;
-  if (tool === 'float')
-    return !dodo.umbrella && !['home', 'splat', 'drown', 'port'].includes(dodo.state);
+  if (tool === 'float') return !dodo.umbrella && isActive(dodo) && dodo.state !== 'port';
   if (!GROUND_JOBS.includes(dodo.state) || dodo.state === tool) return false;
   if (tool === 'bash') return bashable(world, dodo);
   if (tool === 'dig') return !world.terrain.isSteel(dodo.x, dodo.y + 6, 2);
   return ['build', 'block'].includes(tool);
+}
+
+/** Everybody still around goes out with a bang, one after the other. */
+export function nuke(world) {
+  if (world.nuked) return;
+  world.nuked = true;
+  world.dodos.filter(isActive).forEach((d, i) => (d.fuse = C.NUKE.fuse + i * C.NUKE.apart));
+  emit(world, 'nuke', 0, 0);
+}
+
+function pop(world, dodo) {
+  lose(world, dodo, 'pop');
+  world.terrain.carve(dodo.x, dodo.y - 24, C.NUKE.crater);
 }
 
 export function assign(world, dodo, tool) {
@@ -69,10 +81,6 @@ function fallOff(dodo) {
 function walk(world, dodo, dt) {
   if (dodo.waiting) return;
   const nx = dodo.x + dodo.dir * C.WALK_SPEED * dt;
-  if (nx < 24 || nx > world.level.w - 24) {
-    dodo.dir *= -1;
-    return;
-  }
   const blocked = world.dodos.some(
     (b) =>
       b.state === 'block' &&
@@ -126,11 +134,7 @@ function fly(world, dodo, dt) {
   for (let i = 0; i < steps; i++) {
     const nx = dodo.x + (dodo.vx * dt) / steps,
       ny = dodo.y + (dodo.vy * dt) / steps;
-    const wall =
-      dodo.vx &&
-      (solid(world, nx + Math.sign(dodo.vx) * 8, dodo.y - 30) ||
-        nx < 24 ||
-        nx > world.level.w - 24);
+    const wall = dodo.vx && solid(world, nx + Math.sign(dodo.vx) * 8, dodo.y - 30);
     if (wall) {
       dodo.vx *= -0.3;
       dodo.dir = Math.sign(dodo.vx) || dodo.dir;
@@ -204,6 +208,10 @@ function beat(dodo, dt, period) {
 export function stepDodo(world, dodo, dt) {
   dodo.timer += dt;
   dodo.cooldown -= dt;
+  if (dodo.fuse !== undefined && isActive(dodo)) {
+    dodo.fuse -= dt;
+    if (dodo.fuse <= 0) return pop(world, dodo);
+  }
   switch (dodo.state) {
     case 'walk':
       return walk(world, dodo, dt);

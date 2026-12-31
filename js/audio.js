@@ -164,6 +164,21 @@ export const audio = {
           { vol: 0.22, wobble: 12 },
         );
       },
+      nuke: () =>
+        [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((d) =>
+          this.tone(880, 0.09, { type: 'square', vol: 0.08, at: this.ctx.currentTime + d }),
+        ),
+      pop: () => {
+        this.noise(0.3, { vol: 0.4, cut: 1400 });
+        this.tone(420 * f, 0.22, { type: 'triangle', to: 70, vol: 0.3 });
+        this.squawk(
+          [
+            [0, 700 * f],
+            [0.14, 260],
+          ],
+          { vol: 0.15 },
+        );
+      },
       drown: () =>
         [0, 0.12, 0.22, 0.36].forEach((d, i) =>
           this.tone(220 + i * 70, 0.12, {

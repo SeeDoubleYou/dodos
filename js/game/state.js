@@ -5,4 +5,5 @@ export const game = {
   world: null,
   tool: null,
   fast: false,
+  nukeArmed: false, // the first press arms, the second one fires
 };

@@ -21,6 +21,8 @@ const island = (x0, x1, y, depth = 90) => {
     [x0 + 16, y + depth * 0.5],
   ];
 };
+/** A wall at the left end, for levels where nobody should wander off there. */
+const wall = (y, height = 150) => box(-60, y - height, 48, y + 10);
 /** Ground that continues into the sea. */
 const coast = (x0, x1, y) => [
   [x0, y],
@@ -38,8 +40,15 @@ export const LEVELS = [
     w: 1700,
     start: [200, 330],
     home: [1420, 510],
-    ground: [box(-60, 330, 900, 412), box(820, 190, 900, 340), coast(-60, 1760, 510)],
-    tools: { dig: 3 },
+    // Closed on all sides, and a single dig: whatever the player does, everybody gets home
+    ground: [
+      box(-60, 330, 900, 412),
+      box(820, 190, 900, 340),
+      coast(-60, 1760, 510),
+      box(-60, 170, 48, 520),
+      box(1590, 350, 1760, 520),
+    ],
+    tools: { dig: 1 },
     count: 10,
     need: 8,
     time: 150,
@@ -73,7 +82,7 @@ export const LEVELS = [
     w: 2100,
     start: [230, 590],
     home: [1900, 370],
-    ground: [coast(-60, 800, 590), coast(1010, 1300, 480), coast(1510, 2160, 370)],
+    ground: [wall(590), coast(-60, 800, 590), coast(1010, 1300, 480), coast(1510, 2160, 370)],
     tools: { build: 3, block: 1 },
     count: 16,
     need: 13,
@@ -85,7 +94,7 @@ export const LEVELS = [
     w: 1800,
     start: [200, 240],
     home: [1560, 480],
-    ground: [island(-60, 700, 240, 120), coast(560, 840, 640), coast(870, 1860, 480)],
+    ground: [island(44, 700, 240, 120), coast(560, 840, 640), coast(870, 1860, 480)],
     tools: { tramp: 1, block: 1, float: 1 },
     count: 16,
     need: 12,
@@ -97,7 +106,7 @@ export const LEVELS = [
     w: 1900,
     start: [180, 600],
     home: [1700, 420],
-    ground: [coast(-60, 640, 600), island(860, 1040, 610, 90), coast(1290, 1960, 420)],
+    ground: [coast(44, 640, 600), island(860, 1040, 610, 90), coast(1290, 1960, 420)],
     tools: { treb: 1, block: 1 },
     count: 18,
     need: 14,
@@ -110,6 +119,7 @@ export const LEVELS = [
     start: [260, 560],
     home: [1980, 560],
     ground: [
+      wall(560),
       coast(-60, 2260, 560),
       box(760, 180, 900, 580),
       island(1240, 1700, 370, 84),
@@ -134,7 +144,7 @@ export const LEVELS = [
     start: [180, 260],
     home: [2360, 360],
     ground: [
-      island(-60, 600, 260, 120),
+      island(44, 600, 260, 120),
       coast(480, 740, 650),
       coast(780, 1270, 490),
       coast(1700, 2560, 360),
@@ -152,6 +162,7 @@ export const LEVELS = [
     start: [200, 280],
     home: [2620, 340],
     ground: [
+      box(-60, 130, 48, 470),
       box(-60, 280, 960, 360),
       coast(-60, 960, 460),
       box(900, 140, 960, 480),

@@ -22,6 +22,7 @@ export function createWorld(level) {
     released: 0,
     home: 0,
     lost: 0,
+    nuked: false,
     events: [], // things that happened, for sound and effects
   };
 }
@@ -42,7 +43,7 @@ export function groundBelow(world, x, y, reach = 200) {
   return null;
 }
 
-export const isActive = (d) => !['home', 'splat', 'drown'].includes(d.state);
+export const isActive = (d) => !['home', 'splat', 'drown', 'pop'].includes(d.state);
 
 function release(world) {
   const [x, y] = world.level.start;
@@ -55,7 +56,7 @@ function release(world) {
     mode: 'fall',
     vx: 0,
     vy: 0,
-    from: y - 150,
+    from: y, // the drop out of the egg itself never hurts
     umbrella: false,
     timer: 0,
     cooldown: 0,
@@ -67,7 +68,12 @@ function release(world) {
 export function stepWorld(world, dt = STEP) {
   world.clock += dt;
   world.time = Math.max(0, world.time - dt);
-  if (world.released < world.level.count && world.clock >= world.nextRelease && world.time > 0) {
+  if (
+    !world.nuked &&
+    world.released < world.level.count &&
+    world.clock >= world.nextRelease &&
+    world.time > 0
+  ) {
     release(world);
     world.nextRelease = world.clock + (world.level.every ?? RELEASE_EVERY);
   }
@@ -75,10 +81,20 @@ export function stepWorld(world, dt = STEP) {
   for (const dodo of world.dodos) stepDodo(world, dodo, dt);
 }
 
+/** Nobody walks any more: only blockers are left, and they will wait forever. */
+export const onlyBlockers = (world) => {
+  const left = world.dodos.filter(isActive);
+  return (
+    world.released === world.level.count &&
+    left.length > 0 &&
+    left.every((d) => d.state === 'block')
+  );
+};
+
 /** 'won', 'lost' or null while dodos are still on their way. */
 export function outcome(world) {
   const { count, need } = world.level,
-    allOut = world.released === count && !world.dodos.some(isActive);
+    allOut = (world.nuked || world.released === count) && !world.dodos.some(isActive);
   if (!allOut && world.time > 0) return null;
   return world.home >= need ? 'won' : 'lost';
 }

@@ -328,17 +328,19 @@ export class DodoView {
 
   /** Pose the puppet for its state. `t` is animation time, `dt` the time since the last frame. */
   pose(d, t, dt) {
+    const fused = d.fuse !== undefined; // the nuke is ticking
     const { p, root } = this,
       a = t + this.phase,
       air = d.state === 'air',
-      panic = air || d.state === 'load' || d.state === 'drown' || d.state === 'port',
+      panic = air || d.state === 'load' || d.state === 'drown' || d.state === 'port' || fused,
       job = d.state;
     root.visible =
+      d.state !== 'pop' &&
       !(d.state === 'home' && d.timer > 0.5) &&
       !(d.state === 'splat' && d.timer > 1.6) &&
       !(d.state === 'drown' && d.timer > 1.2);
     root.position.set(sx(d.x), sy(d.y), LANE + (d.id % 5) * 0.035);
-    root.rotation.set(0, 0, 0);
+    root.rotation.set(0, 0, fused ? Math.sin(t * 60) * 0.09 : 0);
     root.scale.setScalar(S * SCALE);
     // Turning around flips the card over
     this.flip += (d.dir - this.flip) * Math.min(1, dt * 14);
