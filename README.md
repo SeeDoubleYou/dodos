@@ -15,7 +15,7 @@ goes extinct again.
 - Ground you can dig and bash through, in any direction the dodos happen to face
 - A code for every level you reach, to continue on another device
 - A flock of paper puppets in six loud plumages
-- Synthesized music and sound, including a personal scream for every launch
+- Dodos with real bird voices, more or less, including a personal scream for every launch
 
 ## Tools
 
@@ -73,5 +73,6 @@ projects below. To read about or play the classic:
 
 ## License
 
-[MIT](LICENSE). [three.js](https://threejs.org) (MIT) and the font Baloo 2 (SIL
+[MIT](LICENSE), except for the dodo voices in `sounds/`. Those were generated with
+[ElevenLabs](https://elevenlabs.io) and fall under its terms. [three.js](https://threejs.org) (MIT) and the font Baloo 2 (SIL
 Open Font License) are loaded at runtime under their own licenses.

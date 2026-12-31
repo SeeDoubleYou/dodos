@@ -1,6 +1,20 @@
 import { clamp, pick, rand, store } from './utils.js';
 
-/** All sound is synthesized. Dodos are sawtooth throats behind two moving formant filters. */
+/** Takes per dodo voice, in sounds/<name><number>.mp3. Everything else is synthesized. */
+const VOICES = { scream: 3, yelp: 3, cluck: 2, huh: 2, happy: 2, splat: 2, gargle: 2 };
+
+// Fetched right away, because the first scream may be asked for with the first click
+const recordings = Object.entries(VOICES).flatMap(([name, count]) =>
+  Array.from({ length: count }, (_, i) => {
+    const data = fetch(new URL(`../sounds/${name}${i + 1}.mp3`, import.meta.url)).then((r) =>
+      r.arrayBuffer(),
+    );
+    data.catch(() => {}); // handled when decoding
+    return [name, data];
+  }),
+);
+
+/** Music, effects, and a flock of very vocal birds. */
 export const audio = {
   ctx: null,
   muted: store.get('muted', false),
@@ -8,6 +22,8 @@ export const audio = {
   beat: 0,
   next: 0,
   voices: 0,
+  takes: {},
+  loaded: false,
 
   start() {
     if (this.ctx) return void this.ctx.resume();
@@ -26,6 +42,7 @@ export const audio = {
     this.noiseBuffer = x.createBuffer(1, x.sampleRate, x.sampleRate);
     const d = this.noiseBuffer.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.loading = this.loadVoices();
     this.next = x.currentTime + 0.1;
     setInterval(() => this.schedule(), 50);
   },
@@ -70,49 +87,43 @@ export const audio = {
     n.start(t, Math.random() * 0.5, dur + 0.02);
   },
 
-  /** A dodo voice. `notes` is a list of [time, pitch], from start to end. */
-  squawk(notes, { vol = 0.3, wobble = 30, rate = 17, bright = 1 } = {}) {
-    if (!this.ctx || this.voices > 5) return;
+  /** Decode the recordings. A voice that fails to load just stays silent. */
+  async loadVoices() {
+    await Promise.all(
+      recordings.map(async ([name, data]) => {
+        try {
+          const take = await this.ctx.decodeAudioData(await data);
+          (this.takes[name] ??= []).push(take);
+        } catch {
+          /* no voice, no scream */
+        }
+      }),
+    );
+    this.loaded = true;
+  },
+
+  /**
+   * A dodo opens its beak. `rate` is the pitch, 1 as recorded; `bend` is the pitch at the
+   * end relative to the start, because a sagging squawk is a funny squawk.
+   */
+  squawk(name, options = {}) {
+    if (!this.loaded) return void this.loading.then(() => this.squawk(name, options));
+    const { vol = 0.5, rate = 1, bend = 1 } = options,
+      takes = this.takes[name];
+    if (!takes || this.voices > 5) return;
     this.voices++;
     const x = this.ctx,
       t = x.currentTime,
-      end = notes.at(-1)[0],
-      throat = x.createOscillator(),
-      shake = x.createOscillator(),
-      depth = x.createGain(),
-      out = x.createGain(),
-      size = rand(0.85, 1.25); // every dodo is a slightly different instrument
-    throat.type = 'sawtooth';
-    notes.forEach(([at, f], i) =>
-      i
-        ? throat.frequency.exponentialRampToValueAtTime(f * size, t + at)
-        : throat.frequency.setValueAtTime(f * size, t),
-    );
-    shake.frequency.value = rate;
-    depth.gain.value = wobble;
-    shake.connect(depth).connect(throat.frequency);
-    out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(vol, t + 0.03);
-    out.gain.setValueAtTime(vol, t + end * 0.7);
-    out.gain.exponentialRampToValueAtTime(0.001, t + end);
-    for (const [from, to, q] of [
-      [700, 1250, 5],
-      [1900, 2700, 8],
-    ]) {
-      const f = x.createBiquadFilter();
-      f.type = 'bandpass';
-      f.Q.value = q;
-      f.frequency.setValueAtTime(from * size * bright, t);
-      f.frequency.linearRampToValueAtTime(to * size * bright, t + end * 0.35);
-      f.frequency.linearRampToValueAtTime(from * size * bright, t + end);
-      throat.connect(f).connect(out);
-    }
-    out.connect(this.fx);
-    throat.start(t);
-    shake.start(t);
-    throat.stop(t + end + 0.05);
-    shake.stop(t + end + 0.05);
-    throat.onended = () => this.voices--;
+      s = x.createBufferSource(),
+      g = x.createGain(),
+      pitch = rate * rand(0.82, 1.22); // every dodo is a slightly different size
+    s.buffer = pick(takes);
+    s.playbackRate.setValueAtTime(pitch, t);
+    s.playbackRate.linearRampToValueAtTime(pitch * bend, t + s.buffer.duration / pitch);
+    g.gain.value = vol;
+    s.connect(g).connect(this.fx);
+    s.start(t);
+    s.onended = () => this.voices--;
   },
 
   /** Sounds for the events of the game rules. */
@@ -122,47 +133,18 @@ export const audio = {
     const sounds = {
       launch: () => {
         this.noise(0.25, { vol: 0.35, cut: 900 });
-        // The long scream: up in terror, then fading into the distance
-        this.squawk(
-          [
-            [0, 420],
-            [0.18, 980 * f],
-            [0.55, 860 * f],
-            [1.5, 300],
-          ],
-          { vol: 0.42, wobble: 70, rate: 23, bright: 1.15 },
-        );
+        // The long scream: up in terror, then sagging into the distance
+        this.squawk('scream', { vol: 1, rate: 0.85, bend: 0.6 });
       },
       bounce: () => {
         this.tone(130, 0.35, { type: 'triangle', to: 420, vol: 0.35 });
-        this.squawk(
-          [
-            [0, 380],
-            [0.12, 640 * f],
-            [0.3, 470],
-          ],
-          { vol: 0.2 },
-        );
+        this.squawk('yelp', { vol: 0.55, bend: 1.3 });
       },
-      spawn: () =>
-        this.squawk(
-          [
-            [0, 300 * f],
-            [0.07, 430 * f],
-            [0.16, 280],
-          ],
-          { vol: 0.13 },
-        ),
+      spawn: () => this.squawk('cluck', { vol: 0.35 }),
       splat: () => {
         this.noise(0.22, { vol: 0.5, cut: 500 });
         this.tone(190, 0.3, { type: 'square', to: 50, vol: 0.12 });
-        this.squawk(
-          [
-            [0, 520],
-            [0.25, 180],
-          ],
-          { vol: 0.22, wobble: 12 },
-        );
+        this.squawk('splat', { vol: 0.65, bend: 0.7 });
       },
       nuke: () =>
         [0, 0.25, 0.5, 0.75, 1, 1.25].forEach((d) =>
@@ -171,63 +153,29 @@ export const audio = {
       pop: () => {
         this.noise(0.3, { vol: 0.4, cut: 1400 });
         this.tone(420 * f, 0.22, { type: 'triangle', to: 70, vol: 0.3 });
-        this.squawk(
-          [
-            [0, 700 * f],
-            [0.14, 260],
-          ],
-          { vol: 0.15 },
-        );
+        this.squawk('yelp', { vol: 0.5, rate: 1.35 });
       },
-      drown: () =>
+      drown: () => {
         [0, 0.12, 0.22, 0.36].forEach((d, i) =>
           this.tone(220 + i * 70, 0.12, {
             to: 520 + i * 90,
             vol: 0.2,
             at: this.ctx.currentTime + d,
           }),
-        ),
+        );
+        this.squawk('gargle', { vol: 0.7, bend: 0.75 });
+      },
       home: () => {
         [523, 659, 784].forEach((n, i) =>
           this.tone(n, 0.22, { type: 'triangle', vol: 0.14, at: this.ctx.currentTime + i * 0.07 }),
         );
-        this.squawk(
-          [
-            [0, 420 * f],
-            [0.09, 600 * f],
-            [0.2, 520 * f],
-          ],
-          { vol: 0.12 },
-        );
+        this.squawk('happy', { vol: 0.45, rate: 1.1 });
       },
       dig: () => this.noise(0.1, { vol: 0.2, cut: rand(500, 1100), type: 'bandpass' }),
       brick: () => this.tone(260 * 2 ** (step / 12), 0.1, { type: 'triangle', vol: 0.25 }),
-      shrug: () =>
-        this.squawk(
-          [
-            [0, 330],
-            [0.12, 300],
-            [0.32, 420],
-          ],
-          { vol: 0.2, wobble: 8 },
-        ),
-      assign: () =>
-        this.squawk(
-          [
-            [0, 350 * f],
-            [0.08, 520 * f],
-            [0.14, 440 * f],
-          ],
-          { vol: 0.17 },
-        ),
-      release: () =>
-        this.squawk(
-          [
-            [0, 520],
-            [0.1, 380],
-          ],
-          { vol: 0.17 },
-        ),
+      shrug: () => this.squawk('huh', { vol: 0.8 }),
+      assign: () => this.squawk('cluck', { vol: 0.55, rate: 1.15 }),
+      release: () => this.squawk('yelp', { vol: 0.45, rate: 0.85 }),
       place: () => {
         this.noise(0.12, { vol: 0.3, cut: 700 });
         this.tone(tool === 'port' ? 660 : 160, 0.18, {

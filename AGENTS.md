@@ -9,7 +9,9 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 - Keep the game original. Do not copy Lemmings' name, characters, levels, art,
   sprites, sounds or music, or code from other Lemmings projects.
 - Keep it free of a build step: plain HTML, CSS and ES modules.
-- Synthesize all audio and draw all art in code. There are no asset files.
+- Draw all art in code and synthesize music and effects. The only asset files are
+  the dodo voices in `sounds/`: short, trimmed mono MP3s of equal loudness,
+  generated with ElevenLabs Sound Effects. List new takes in `VOICES` in `audio.js`.
 - A computer with a mouse is the primary target. Touch is secondary.
 - Style: matte cut paper with real depth, colorful dodos, no gloss. Keep it goofy,
   in the texts too.
@@ -19,6 +21,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 - `index.html`: markup and the import map
 - `css/style.css`: all styles
 - `js/`: the game, see the code map
+- `sounds/`: the dodo voices
 - `tests/`: Node tests, including a known solution for every level
 - `.prettierrc.json`: formatting; run `npx prettier --write .` before committing
 - `.github/workflows/pages.yml`: tests, then deploys to GitHub Pages
@@ -29,7 +32,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 
 - Local: `python3 -m http.server 8000`, then open <http://localhost:8000>
 - Every push to `main` deploys, once GitHub Pages is set to "GitHub Actions" in
-  the repository settings. The workflow copies `index.html`, `css` and `js` into
+  the repository settings. The workflow copies `index.html`, `css`, `js` and `sounds` into
   `_site`, so extend its "Assemble site" step for any new top-level path.
 - The site is served from `/dodos/`, so use relative URLs for local files.
 
@@ -42,7 +45,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 | `config.js`                                      | All rule constants and the tool list                          |
 | `levels.js`                                      | `LEVELS`, level height and sea level                          |
 | `utils.js`                                       | Helpers, `store` (localStorage)                               |
-| `audio.js`                                       | Web Audio synth: dodo voices, effects, music                  |
+| `audio.js`                                       | Dodo voices (recordings), synthesized effects, music          |
 | `ui.js`, `icons.js`                              | HUD, panels, hints, shouted words, tool icons                 |
 | `debug.js`                                       | The `window.DODOS` test hook                                  |
 | `game/world.js`                                  | A running level: creation, one fixed step, outcome            |
