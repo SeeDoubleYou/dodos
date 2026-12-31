@@ -14,8 +14,8 @@ goes extinct again.
 - Eight handmade levels in a world of cut paper
 - Ground you can dig and bash through, in any direction the dodos happen to face
 - A code for every level you reach, to continue on another device
-- A flock of paper puppets in six loud plumages
-- Dodos with real bird voices, more or less, including a personal scream for every launch
+- Eight breeds of paper dodo in six loud plumages, none of them bright
+- Voices by a rubber chicken, a bad chicken impression and somebody without a thought in the world
 
 ## Tools
 

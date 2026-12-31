@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { calm, clamp, lerp } from '../utils.js';
+import { calm, clamp } from '../utils.js';
 import { DodoView } from './dodo.js';
 import { COLORS } from './palette.js';
 import { Cutout, ellipsePoints, pixelGroup } from './paper.js';
@@ -79,15 +79,11 @@ export function updateMascot(visible, dt) {
   }
   followPointer();
   // It faces left, so left on screen is forward for the puppet
-  const ahead = -look.x * 5,
-    up = look.y * (look.y > 0 ? 3 : 5),
-    blink = clock % 4.3 < 0.14;
-  p.pupil.position.x = p.eye.position.x + ahead;
-  p.pupil.position.y = p.eye.position.y + up;
+  const ahead = -look.x * 6,
+    up = look.y * 6;
   // The far eye has plans of its own
-  p.eyeFar.rotation.z = calm ? 0.6 : clock * 0.9;
-  p.lid.scale.y = lerp(p.lid.scale.y, blink ? 1.7 : 0.75, 0.5);
-  p.lid.position.y = p.eye.position.y + (blink ? 0 : Math.max(0, look.y) * 6);
+  const plan = calm ? 1 : clock * 0.9;
+  dodo.gaze(ahead - 3, up + 3, Math.cos(plan) * 5, Math.sin(plan) * 5 - 3);
   if (calm) return;
   const breath = Math.sin(clock * 2.1);
   headPivot.rotation.z = Math.sin(clock * 0.8) * 0.09 + look.y * 0.08;

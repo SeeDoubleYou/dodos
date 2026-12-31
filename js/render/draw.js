@@ -174,7 +174,12 @@ export function draw(dt, ui = {}) {
   if (ui.hover)
     marker.position.set(
       sx(ui.hover.x),
-      sy(ui.hover.y - 122 - Math.abs(Math.sin(clock * 6)) * 8),
+      sy(
+        ui.hover.y -
+          (current.dodos.get(ui.hover.id)?.height ?? 100) -
+          22 -
+          Math.abs(Math.sin(clock * 6)) * 8,
+      ),
       0.8,
     );
   updateScraps(dt);

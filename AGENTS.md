@@ -44,6 +44,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 | ------------------------------------------------ | ------------------------------------------------------------- |
 | `config.js`                                      | All rule constants and the tool list                          |
 | `levels.js`                                      | `LEVELS`, level height and sea level                          |
+| `breeds.js`                                      | `BREEDS`: body, face, gait and voice of each kind of dodo     |
 | `utils.js`                                       | Helpers, `store` (localStorage)                               |
 | `audio.js`                                       | Dodo voices (recordings), synthesized effects, music          |
 | `ui.js`, `icons.js`                              | HUD, panels, hints, shouted words, tool icons                 |

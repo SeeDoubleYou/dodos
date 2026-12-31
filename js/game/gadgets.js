@@ -80,7 +80,7 @@ export function bounceOn(world, dodo, ny) {
     -Math.sqrt(2 * C.GRAVITY * C.BOUNCE_HEIGHT),
     dodo.y - C.BOUNCE_HEIGHT,
   );
-  emit(world, 'bounce', dodo.x, dodo.y);
+  emit(world, 'bounce', dodo.x, dodo.y, { id: dodo.id });
   return true;
 }
 
@@ -122,9 +122,9 @@ function stepTrebuchet(world, t, dt) {
     [t.rider.x, t.rider.y] = [ox, oy];
     // Launched dodos count their fall from the trebuchet's own ground
     startAir(t.rider, 'launch', vx, vy, t.y);
+    emit(world, 'launch', ox, oy, { id: t.rider.id });
     t.rider = null;
     [t.state, t.t] = ['reload', 0];
-    emit(world, 'launch', ox, oy);
   } else if (t.state === 'reload' && t.t >= C.TREBUCHET.reload) [t.state, t.t] = ['ready', 0];
 }
 

@@ -24,6 +24,7 @@ import { isActive } from './world.js';
 const REACH = 62; // how close to a dodo a click has to be
 const pointer = { x: 0, y: 0, over: false, down: null, panning: false };
 const held = new Set();
+let pokes = 0;
 
 const onGround = () => TOOLS.find((t) => t.id === game.tool)?.on === 'ground';
 
@@ -104,7 +105,7 @@ canvas.addEventListener('pointerdown', (e) => {
   audio.start();
   Object.assign(pointer, { x: e.clientX, y: e.clientY, over: true });
   if (game.state === 'title' && pokeMascot(e.clientX, e.clientY)) {
-    audio.play({ type: 'launch' });
+    audio.play({ type: 'launch', id: pokes++ }); // it does impressions of the others
     scream(...toLevel(e.clientX, e.clientY));
   }
   if (game.state !== 'play') return;

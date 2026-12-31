@@ -55,7 +55,7 @@ export function assign(world, dodo, tool) {
   }
   if (dodo.state === 'block' && tool === 'block') {
     setState(dodo, 'walk');
-    emit(world, 'release', dodo.x, dodo.y);
+    emit(world, 'release', dodo.x, dodo.y, { id: dodo.id });
     return true;
   }
   world.tools[tool]--;
@@ -64,7 +64,7 @@ export function assign(world, dodo, tool) {
     setState(dodo, tool);
     dodo.bricks = 0;
   }
-  emit(world, 'assign', dodo.x, dodo.y, { tool });
+  emit(world, 'assign', dodo.x, dodo.y, { tool, id: dodo.id });
   return true;
 }
 
@@ -108,7 +108,7 @@ function walk(world, dodo, dt) {
   if (Math.abs(dodo.x - hx) < 10 && Math.abs(dodo.y - hy) < 30) {
     setState(dodo, 'home');
     world.home++;
-    emit(world, 'home', dodo.x, dodo.y);
+    emit(world, 'home', dodo.x, dodo.y, { id: dodo.id });
     return;
   }
   if (dodo.cooldown <= 0) enterPortal(world, dodo) || boardTrebuchet(world, dodo);
@@ -190,7 +190,7 @@ function build(world, dodo, dt) {
   if (!beat(dodo, dt, C.BRICK.time)) return;
   const { w, h, run, count } = C.BRICK;
   if (dodo.bricks >= count || world.terrain.solid(dodo.x + dodo.dir * 26, dodo.y - 40)) {
-    emit(world, 'shrug', dodo.x, dodo.y);
+    emit(world, 'shrug', dodo.x, dodo.y, { id: dodo.id });
     return setState(dodo, 'walk');
   }
   world.bricks.push({ x: dodo.dir > 0 ? dodo.x - 6 : dodo.x + 6 - w, y: dodo.y - h, w, h });
