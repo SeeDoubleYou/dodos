@@ -7,7 +7,7 @@ They cannot fly. They cannot think. They can only walk. Hand out jobs, place
 questionable machinery, and bring enough of the flock home before the species
 goes extinct again.
 
-**[Play it here](https://seedoubleyou.github.io/dodos/)** once the site is published.
+**[Play it now](https://seedoubleyou.github.io/dodos/)**
 
 ## Features
 
