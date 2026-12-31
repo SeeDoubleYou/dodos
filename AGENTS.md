@@ -82,7 +82,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 
 ## Adding or changing levels
 
-Add an entry to `LEVELS` and a solution at the same index in
+Add an entry to `LEVELS` with a unique `code` of letters only, and a solution at the same index in
 `tests/solutions.js`. The tests check that the solution wins and that doing
 nothing loses. Falls over 190 pixels are deadly, steps up to 18 are walkable, and
 a trebuchet reaches 950.

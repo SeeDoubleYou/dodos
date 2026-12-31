@@ -243,6 +243,50 @@ h2 {
   color: #705f66;
   cursor: default;
 }
+#codeForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 10px;
+}
+#code {
+  width: 170px;
+  min-height: 44px;
+  padding: 4px 12px 0;
+  border: 0;
+  background: #e8d7bb;
+  color: var(--ink);
+  font:
+    800 19px/1.4 'Baloo 2',
+    sans-serif;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#code:focus-visible {
+  outline: 3px solid var(--red);
+}
+#codeForm button {
+  min-height: 44px;
+  padding: 4px 20px 0;
+  background: var(--gold);
+}
+#codeNote {
+  flex-basis: 100%;
+  max-width: none;
+  min-height: 1.4em;
+  margin: 4px 0 8px;
+  font-size: 15px;
+}
+#panelCode b {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--red);
+  letter-spacing: 1px;
+  user-select: text;
+  -webkit-user-select: text;
+}
 .screen .keys {
   max-width: none;
   font-size: 15px;

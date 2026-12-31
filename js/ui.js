@@ -89,7 +89,12 @@ export function buildLevels(unlocked, best, onPick) {
   );
 }
 
-export function showPanel({ title, text, main, retry = true }) {
+/** Line under the code field: the player's own code, or what went wrong. */
+export const codeNote = (text) => ($('codeNote').textContent = text);
+
+export function showPanel({ title, text, main, retry = true, code = '' }) {
+  $('panelCode').hidden = !code;
+  $('panelCode').lastElementChild.textContent = code;
   $('panelTitle').textContent = title;
   $('panelText').textContent = text;
   $('panelMain').textContent = main;

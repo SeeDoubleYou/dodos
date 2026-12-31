@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assign, nuke } from '../js/game/dodo.js';
 import { createWorld, onlyBlockers, outcome, stepWorld } from '../js/game/world.js';
-import { LEVELS } from '../js/levels.js';
+import { LEVELS, levelByCode } from '../js/levels.js';
 
 const run = (world, seconds, each = () => {}) => {
   for (let i = 0; i < seconds * 60 && !outcome(world); i++) {
@@ -73,4 +73,12 @@ test('a won level stays won when the last blocker is nuked', () => {
   nuke(world);
   run(world, 5);
   assert.equal(outcome(world), 'won');
+});
+
+test('every level after the first has its own code', () => {
+  LEVELS.slice(1).forEach((l, i) => {
+    assert.match(l.code, /^[A-Z]{4,}$/);
+    assert.equal(levelByCode(` ${l.code.toLowerCase()} `), i + 1);
+  });
+  for (const wrong of ['', '  ', '123', 'LEMMING']) assert.equal(levelByCode(wrong), -1);
 });

@@ -1,7 +1,7 @@
 import { audio } from '../audio.js';
-import { LEVELS } from '../levels.js';
+import { LEVELS, levelByCode } from '../levels.js';
 import { showWorld } from '../render/draw.js';
-import { buildLevels, buildTools, hint, setState, showPanel } from '../ui.js';
+import { buildLevels, buildTools, codeNote, hint, setState, showPanel } from '../ui.js';
 import { store } from '../utils.js';
 import { nuke } from './dodo.js';
 import { game } from './state.js';
@@ -23,9 +23,24 @@ const LOSSES = [
 export function openTitle() {
   game.world = createWorld(LEVELS[game.level]);
   showWorld(game.world);
-  buildLevels(store.get('unlocked', 0), store.get('best', {}), startLevel);
+  const unlocked = store.get('unlocked', 0),
+    { code } = LEVELS[unlocked];
+  buildLevels(unlocked, store.get('best', {}), startLevel);
+  codeNote(
+    code ? `Your own code is ${code}. It brings you to level ${unlocked + 1} on any device.` : '',
+  );
   hint('');
   setState('title');
+}
+
+const unlock = (i) => store.set('unlocked', Math.max(store.get('unlocked', 0), i));
+
+/** Continue with a code from another device. */
+export function enterCode(text) {
+  const i = levelByCode(text);
+  if (i < 0) return codeNote('No dodo has ever heard of that code.');
+  unlock(i);
+  startLevel(i);
 }
 
 export function startLevel(i) {
@@ -92,10 +107,7 @@ export function checkEnd() {
     last = level === LEVELS.length - 1,
     best = store.get('best', {});
   if (won) {
-    store.set(
-      'unlocked',
-      Math.max(store.get('unlocked', 0), Math.min(level + 1, LEVELS.length - 1)),
-    );
+    unlock(Math.min(level + 1, LEVELS.length - 1));
     best[level] = Math.max(best[level] ?? 0, world.home);
     store.set('best', best);
   }
@@ -110,6 +122,7 @@ export function checkEnd() {
       : `${world.home} of ${count} dodos made it home. You needed ${need}.`,
     main: won ? (last ? 'All levels' : 'Next level') : 'Try again',
     retry: won,
+    code: won && !last ? LEVELS[level + 1].code : '',
   });
 }
 

@@ -1,5 +1,6 @@
 /**
  * Levels. Ground is a list of polygons, `steel` a list of [x, y, w, h] boxes nobody can dig.
+ * `code` lets players start there on another device, so never change one that is live.
  * `zones` are [x0, x1, y] stretches where a teleporter may stand. Unlisted tools are unavailable.
  */
 const box = (x0, y0, x1, y1) => [
@@ -55,6 +56,7 @@ export const LEVELS = [
   },
   {
     name: 'Headfirst',
+    code: 'WADDLE',
     hint: 'Bash through the hill. A blocker keeps the confused ones out of the sea.',
     w: 1900,
     start: [430, 540],
@@ -78,6 +80,7 @@ export const LEVELS = [
   },
   {
     name: 'Stairs to Somewhere',
+    code: 'BONKERS',
     hint: 'Hold the crowd with a blocker while a builder works. Click the blocker to let them go.',
     w: 2100,
     start: [230, 590],
@@ -90,6 +93,7 @@ export const LEVELS = [
   },
   {
     name: 'Boing',
+    code: 'WOBBLE',
     hint: 'A trampoline softens a deadly drop and throws dodos up again. Only useful if the next ledge is higher.',
     w: 1800,
     start: [200, 240],
@@ -102,6 +106,7 @@ export const LEVELS = [
   },
   {
     name: 'Flight School',
+    code: 'FLAPJACK',
     hint: 'Press where the trebuchet stands, drag to where the dodos should land, let go. Earplugs advised.',
     w: 1900,
     start: [180, 600],
@@ -114,6 +119,7 @@ export const LEVELS = [
   },
   {
     name: 'Here Today, There Tomorrow',
+    code: 'SKRAAWK',
     hint: 'Teleporters only work inside the dashed areas. Place the way in first, then the way out.',
     w: 2200,
     start: [260, 560],
@@ -139,6 +145,7 @@ export const LEVELS = [
   },
   {
     name: 'The Flying Circus',
+    code: 'PUDDING',
     hint: 'Boing, whoosh, bonk. In that order.',
     w: 2500,
     start: [180, 260],
@@ -157,6 +164,7 @@ export const LEVELS = [
   },
   {
     name: 'Extinction Is Optional',
+    code: 'FEATHERS',
     hint: 'Everything the flock has learned, which is not a lot.',
     w: 2800,
     start: [200, 280],
@@ -183,3 +191,9 @@ export const LEVELS = [
 ];
 export const LEVEL_HEIGHT = 800;
 export const SEA = 735;
+
+/** Index of the level that belongs to a typed code, or -1. */
+export function levelByCode(text) {
+  const code = text.toUpperCase().replace(/[^A-Z]/g, '');
+  return code ? LEVELS.findIndex((l) => l.code === code) : -1;
+}

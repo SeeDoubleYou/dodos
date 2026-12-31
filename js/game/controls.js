@@ -4,7 +4,15 @@ import { scrollBy, toLevel, view } from '../render/stage.js';
 import { hint } from '../ui.js';
 import { $ } from '../utils.js';
 import { assign, canAssign } from './dodo.js';
-import { openTitle, panelMain, pickTool, pressNuke, restart, togglePause } from './flow.js';
+import {
+  enterCode,
+  openTitle,
+  panelMain,
+  pickTool,
+  pressNuke,
+  restart,
+  togglePause,
+} from './flow.js';
 import { aim, place, spot } from './gadgets.js';
 import { game } from './state.js';
 import { isActive } from './world.js';
@@ -128,7 +136,7 @@ const toggleFast = () => (game.fast = !game.fast);
 const KEYS = { p: togglePause, escape: togglePause, f: toggleFast, r: restart, x: pressNuke };
 addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'code') return;
   if (key === 'm') return audio.toggleMute();
   if (key === 'n') return audio.toggleMusic();
   if (game.state === 'title' || e.repeat) return;
@@ -161,3 +169,10 @@ click('restart', restart);
 click('panelMain', panelMain);
 click('panelRetry', restart);
 click('panelMenu', openTitle);
+
+$('codeForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('code').blur(); // hands the keyboard back to the game
+  enterCode($('code').value);
+  $('code').value = '';
+});

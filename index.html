@@ -46,6 +46,12 @@
         extinct again.
       </p>
       <div id="levels"></div>
+      <form id="codeForm" autocomplete="off">
+        <label for="code">Got a code?</label>
+        <input id="code" maxlength="20" autocapitalize="characters" spellcheck="false" />
+        <button>Go</button>
+        <p id="codeNote" role="status"></p>
+      </form>
       <p class="keys">
         <kbd>1</kbd>-<kbd>8</kbd> tool <kbd>←</kbd><kbd>→</kbd> look around <kbd>P</kbd> pause
         <kbd>F</kbd> fast <kbd>X</kbd><kbd>X</kbd> nuke <kbd>R</kbd> restart <kbd>M</kbd> mute
@@ -56,6 +62,7 @@
     <div id="panel" class="screen" role="dialog" aria-labelledby="panelTitle" hidden>
       <h2 id="panelTitle"></h2>
       <p id="panelText"></p>
+      <p id="panelCode" hidden>Code for the next level: <b></b></p>
       <div class="row">
         <button class="main" id="panelMain"></button>
         <button id="panelRetry">Try again</button>
