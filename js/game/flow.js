@@ -1,7 +1,7 @@
 import { audio } from '../audio.js';
 import { LEVELS, levelByCode } from '../levels.js';
 import { showWorld } from '../render/draw.js';
-import { buildLevels, buildTools, codeNote, hint, setState, showPanel } from '../ui.js';
+import { buildLevels, buildMenu, buildTools, codeNote, hint, setState, showPanel } from '../ui.js';
 import { store } from '../utils.js';
 import { nuke } from './dodo.js';
 import { game } from './state.js';
@@ -20,18 +20,28 @@ const LOSSES = [
   'Well, that is history repeating',
 ];
 
-export function openTitle() {
+/** A fresh flock wanders about behind the menus. */
+export function restartBackground() {
   game.world = createWorld(LEVELS[game.level]);
   showWorld(game.world);
-  const unlocked = store.get('unlocked', 0),
-    { code } = LEVELS[unlocked];
-  buildLevels(unlocked, store.get('best', {}), startLevel);
-  codeNote(
-    code ? `Your own code is ${code}. It brings you to level ${unlocked + 1} on any device.` : '',
-  );
-  hint('');
-  setState('title');
 }
+
+function openMenu(state) {
+  restartBackground();
+  hint('');
+  setState(state);
+}
+export function openTitle() {
+  buildMenu(store.get('unlocked', 0));
+  openMenu('title');
+}
+export function openLevels() {
+  const unlocked = store.get('unlocked', 0);
+  buildMenu(unlocked);
+  buildLevels(unlocked, store.get('best', {}), startLevel);
+  openMenu('levels');
+}
+export const continueGame = () => startLevel(store.get('unlocked', 0));
 
 const unlock = (i) => store.set('unlocked', Math.max(store.get('unlocked', 0), i));
 
@@ -130,6 +140,6 @@ export function checkEnd() {
 export function panelMain() {
   if (game.state === 'paused') return setState('play');
   if (outcome(game.world) !== 'won') return restart();
-  if (game.level === LEVELS.length - 1) return openTitle();
+  if (game.level === LEVELS.length - 1) return openLevels();
   startLevel(game.level + 1);
 }

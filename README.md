@@ -36,6 +36,7 @@ Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. 
 
 | Input                                                    | Action                                                    |
 | -------------------------------------------------------- | --------------------------------------------------------- |
+| Click a dodo on the title screen                         | It has opinions about that                                |
 | Click                                                    | Give the chosen tool to a dodo, or place it               |
 | Arrow keys, A and D, mouse wheel, or drag the background | Look around                                               |
 | P or Escape                                              | Pause                                                     |

@@ -46,10 +46,14 @@ export function hint(text, seconds = 8) {
   if (text) hintTimer = setTimeout(() => $('hint').classList.remove('on'), seconds * 1000);
 }
 
+/** On the title or the level screen, with only a flock wandering in the background. */
+export const inMenu = () => game.state === 'title' || game.state === 'levels';
+
 export function setState(state) {
   game.state = state;
   $('title').hidden = state !== 'title';
-  $('hud').hidden = state === 'title';
+  $('levelScreen').hidden = state !== 'levels';
+  $('hud').hidden = inMenu();
   $('panel').hidden = state !== 'paused' && state !== 'done';
 }
 
@@ -89,12 +93,26 @@ export function buildLevels(unlocked, best, onPick) {
   );
 }
 
-/** Line under the code field: the player's own code, or what went wrong. */
+/** The title menu. Continue and the level list appear once there is progress. */
+export function buildMenu(unlocked) {
+  $('continue').hidden = $('openLevels').hidden = !unlocked;
+  $('continue').lastElementChild.textContent = `Level ${unlocked + 1}: ${LEVELS[unlocked].name}`;
+  $('ownCode').textContent =
+    `Your code is ${LEVELS[unlocked].code}. It brings you to level ${unlocked + 1} on any device.`;
+  showCodeForm(false);
+}
+export function showCodeForm(open) {
+  $('codeForm').hidden = !open;
+  $('openCode').setAttribute('aria-expanded', open);
+  codeNote('');
+  if (open) $('code').focus();
+}
 export const codeNote = (text) => ($('codeNote').textContent = text);
 
 export function showPanel({ title, text, main, retry = true, code = '' }) {
   $('panelCode').hidden = !code;
   $('panelCode').lastElementChild.textContent = code;
+  $('keys').hidden = game.state !== 'paused';
   $('panelTitle').textContent = title;
   $('panelText').textContent = text;
   $('panelMain').textContent = main;
@@ -111,7 +129,7 @@ function put(key, value, apply) {
 }
 export function hud() {
   const { world } = game;
-  if (!world || game.state === 'title') return;
+  if (!world || inMenu()) return;
   put(
     'saved',
     `${world.home} home, ${world.level.need} needed`,

@@ -39,25 +39,39 @@
       </div>
     </div>
 
-    <main id="title" class="screen">
-      <h1>Dodos</h1>
-      <p>
-        They cannot fly. They cannot think. They can only walk. Bring them home before they go
-        extinct again.
-      </p>
-      <div id="levels"></div>
-      <form id="codeForm" autocomplete="off">
-        <label for="code">Got a code?</label>
-        <input id="code" maxlength="20" autocapitalize="characters" spellcheck="false" />
+    <main id="title">
+      <h1 aria-label="Dodos">
+        <span>D</span><span>o</span><span>d</span><span>o</span><span>s</span>
+      </h1>
+      <p>They cannot fly. They cannot think. Bring them home before they go extinct again.</p>
+      <div id="menu">
+        <button id="continue" hidden>Continue <small></small></button>
+        <button id="start">Start</button>
+        <button id="openCode" aria-expanded="false" aria-controls="codeForm">
+          Enter level code
+        </button>
+        <button id="openLevels" hidden>All levels</button>
+      </div>
+      <form id="codeForm" autocomplete="off" hidden>
+        <input
+          id="code"
+          maxlength="20"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-label="Level code"
+          placeholder="Code"
+        />
         <button>Go</button>
         <p id="codeNote" role="status"></p>
       </form>
-      <p class="keys">
-        <kbd>1</kbd>-<kbd>8</kbd> tool <kbd>←</kbd><kbd>→</kbd> look around <kbd>P</kbd> pause
-        <kbd>F</kbd> fast <kbd>X</kbd><kbd>X</kbd> nuke <kbd>R</kbd> restart <kbd>M</kbd> mute
-        <kbd>N</kbd> music
-      </p>
     </main>
+
+    <div id="levelScreen" class="screen" role="region" aria-labelledby="levelsTitle" hidden>
+      <h2 id="levelsTitle">All levels</h2>
+      <p id="ownCode"></p>
+      <div id="levels"></div>
+      <div class="row"><button id="levelsBack">Back</button></div>
+    </div>
 
     <div id="panel" class="screen" role="dialog" aria-labelledby="panelTitle" hidden>
       <h2 id="panelTitle"></h2>
@@ -68,6 +82,11 @@
         <button id="panelRetry">Try again</button>
         <button id="panelMenu">All levels</button>
       </div>
+      <p id="keys" hidden>
+        <kbd>1</kbd>-<kbd>8</kbd> tool <kbd>←</kbd><kbd>→</kbd> look around <kbd>P</kbd> pause
+        <kbd>F</kbd> fast <kbd>X</kbd><kbd>X</kbd> nuke <kbd>R</kbd> restart <kbd>M</kbd> mute
+        <kbd>N</kbd> music
+      </p>
     </div>
 
     <noscript>Dodos needs JavaScript. So do the dodos.</noscript>

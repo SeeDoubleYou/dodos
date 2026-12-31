@@ -49,7 +49,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 | `game/dodo.js`                                   | Dodo states and who may get which tool                        |
 | `game/gadgets.js`                                | Teleporters, trebuchets, trampolines                          |
 | `game/terrain.js`                                | Diggable ground                                               |
-| `game/flow.js`                                   | Title, starting and ending levels, pause                      |
+| `game/flow.js`                                   | Title, level list, starting and ending levels, pause          |
 | `game/controls.js`                               | Mouse, touch and keyboard                                     |
 | `game/state.js`                                  | `game`: the session state                                     |
 | `render/stage.js`                                | Renderer, camera, light, screen and level coordinates         |
@@ -58,6 +58,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 | `render/dodo.js`                                 | The paper puppet and its poses                                |
 | `render/terrain.js`, `backdrop.js`, `gadgets.js` | The rest of the scenery                                       |
 | `render/particles.js`, `effects.js`              | Paper scraps; events to sound and effects                     |
+| `render/mascot.js`                               | The enormous dodo on the title screen                         |
 | `render/draw.js`                                 | Draws the current world                                       |
 
 ## Core concepts

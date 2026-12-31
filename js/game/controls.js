@@ -1,16 +1,20 @@
 import { audio } from '../audio.js';
 import { TOOLS } from '../config.js';
+import { mascotLook, pokeMascot } from '../render/mascot.js';
 import { scrollBy, toLevel, view } from '../render/stage.js';
-import { hint } from '../ui.js';
+import { hint, inMenu, scream, showCodeForm } from '../ui.js';
 import { $ } from '../utils.js';
 import { assign, canAssign } from './dodo.js';
 import {
+  continueGame,
   enterCode,
+  openLevels,
   openTitle,
   panelMain,
   pickTool,
   pressNuke,
   restart,
+  startLevel,
   togglePause,
 } from './flow.js';
 import { aim, place, spot } from './gadgets.js';
@@ -99,6 +103,10 @@ const canvas = $('view');
 canvas.addEventListener('pointerdown', (e) => {
   audio.start();
   Object.assign(pointer, { x: e.clientX, y: e.clientY, over: true });
+  if (game.state === 'title' && pokeMascot(e.clientX, e.clientY)) {
+    audio.play({ type: 'launch' });
+    scream(...toLevel(e.clientX, e.clientY));
+  }
   if (game.state !== 'play') return;
   canvas.setPointerCapture(e.pointerId);
   const at = toLevel(e.clientX, e.clientY);
@@ -139,7 +147,8 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'code') return;
   if (key === 'm') return audio.toggleMute();
   if (key === 'n') return audio.toggleMusic();
-  if (game.state === 'title' || e.repeat) return;
+  if (key === 'escape' && game.state === 'levels') return openTitle();
+  if (inMenu() || e.repeat) return;
   held.add(key);
   if (key === 'p' || key === 'escape' || game.state === 'play') KEYS[key]?.();
   const tool = TOOLS[key - 1];
@@ -168,7 +177,18 @@ click('nuke', pressNuke);
 click('restart', restart);
 click('panelMain', panelMain);
 click('panelRetry', restart);
-click('panelMenu', openTitle);
+click('panelMenu', openLevels);
+click('continue', continueGame);
+click('start', () => startLevel(0));
+click('openCode', () => showCodeForm($('codeForm').hidden));
+click('openLevels', openLevels);
+click('levelsBack', openTitle);
+addEventListener('pointermove', (e) => game.state === 'title' && mascotLook(e.clientX, e.clientY));
+$('code').addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  showCodeForm(false);
+  $('openCode').focus();
+});
 
 $('codeForm').addEventListener('submit', (e) => {
   e.preventDefault();

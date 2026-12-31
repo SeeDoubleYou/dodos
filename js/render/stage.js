@@ -68,6 +68,14 @@ export function moveCamera(dt) {
   sun.target.position.set(x, y, 0);
 }
 
+/** The part of the plane at depth `z` that fits on screen, in scene units. */
+export function visibleArea(z) {
+  const k = 1 - z / (Math.cos(TILT) * distance),
+    height = VIEW_HEIGHT * S * k,
+    centre = sy(LEVEL_HEIGHT * 0.535) + Math.tan(TILT) * z;
+  return { x: view.x * S, bottom: centre - height / 2, width: height * camera.aspect, height };
+}
+
 const ray = new THREE.Raycaster(),
   plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0),
   hit = new THREE.Vector3();
