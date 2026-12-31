@@ -1,0 +1,86 @@
+import * as THREE from 'three';
+import { LEVEL_HEIGHT } from '../levels.js';
+import { $, clamp, lerp } from '../utils.js';
+import { COLORS } from './palette.js';
+import { S, sy } from './paper.js';
+
+export const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+export const scene = new THREE.Scene();
+scene.background = new THREE.Color(COLORS.sky);
+
+const VIEW_HEIGHT = LEVEL_HEIGHT * 1.09, // pixels of the level that fit on screen
+  TILT = 0.17; // a gentle look from above, so that thickness is visible
+export const camera = new THREE.PerspectiveCamera(17, 1, 1, 120);
+const distance = (VIEW_HEIGHT * S) / 2 / Math.tan((camera.fov * Math.PI) / 360);
+
+scene.add(new THREE.AmbientLight('#ffffff', 1.95));
+const sun = new THREE.DirectionalLight('#fff4e2', 2.35);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.normalBias = 0.012;
+sun.shadow.radius = 2.5;
+scene.add(sun, sun.target);
+
+export const view = { x: 800, target: 800, width: 1600, levelWidth: 1600 };
+
+export function resize() {
+  const w = innerWidth,
+    h = innerHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * quality.scale);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  view.width = VIEW_HEIGHT * camera.aspect;
+  const half = Math.max(6, (view.width * S) / 2 + 1.5);
+  Object.assign(sun.shadow.camera, {
+    left: -half,
+    right: half,
+    top: 7,
+    bottom: -7,
+    near: 1,
+    far: 40,
+  });
+  sun.shadow.camera.updateProjectionMatrix();
+}
+export const quality = { scale: 1 };
+
+const limit = (x) =>
+  view.width >= view.levelWidth
+    ? view.levelWidth / 2
+    : clamp(x, view.width / 2, view.levelWidth - view.width / 2);
+export function scrollTo(x, now = false) {
+  view.target = limit(x);
+  if (now) view.x = view.target;
+}
+export const scrollBy = (dx) => scrollTo(view.target + dx);
+
+export function moveCamera(dt) {
+  view.target = limit(view.target);
+  view.x = lerp(view.x, view.target, 1 - Math.exp(-dt * 9));
+  const x = view.x * S,
+    y = sy(LEVEL_HEIGHT * 0.535);
+  camera.position.set(x, y + Math.sin(TILT) * distance, Math.cos(TILT) * distance);
+  camera.lookAt(x, y, 0);
+  sun.position.set(x - 4.5, y + 9, 13);
+  sun.target.position.set(x, y, 0);
+}
+
+const ray = new THREE.Raycaster(),
+  plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0),
+  hit = new THREE.Vector3();
+/** Screen position to level pixels, on the plane where the dodos walk. */
+export function toLevel(clientX, clientY) {
+  ray.setFromCamera(
+    new THREE.Vector2((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2),
+    camera,
+  );
+  ray.ray.intersectPlane(plane, hit);
+  return [hit.x / S, -hit.y / S];
+}
+export function toScreen(x, y) {
+  hit.set(x * S, -y * S, 0).project(camera);
+  return [((hit.x + 1) / 2) * innerWidth, ((1 - hit.y) / 2) * innerHeight];
+}

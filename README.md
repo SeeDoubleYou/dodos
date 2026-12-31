@@ -1,0 +1,74 @@
+# Dodos
+
+A comedic paper-craft puzzle game for the browser in 2.5D, and a homage to the
+classic **Lemmings** (DMA Design, 1991).
+
+They cannot fly. They cannot think. They can only walk. Hand out jobs, place
+questionable machinery, and bring enough of the flock home before the species
+goes extinct again.
+
+**[Play it here](https://seedoubleyou.github.io/dodos/)** once the site is published.
+
+## Features
+
+- Eight handmade levels in a world of cut paper
+- Ground you can dig and bash through, in any direction the dodos happen to face
+- A flock of paper puppets in six loud plumages
+- Synthesized music and sound, including a personal scream for every launch
+
+## Tools
+
+| Key | Tool            | What it does                                                                                     |
+| --- | --------------- | ------------------------------------------------------------------------------------------------ |
+| 1   | Dig down        | Digs a shaft until there is air below                                                            |
+| 2   | Bash sideways   | Goes through a wall, head first                                                                  |
+| 3   | Build stairs    | Lays twelve steps upward                                                                         |
+| 4   | Block           | Turns everybody around. Click the blocker again to release it                                    |
+| 5   | Umbrella        | Makes any fall safe                                                                              |
+| 6   | Teleporter pair | Works only inside the dashed areas, and only for a limited number of dodos                       |
+| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will scream                     |
+| 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher |
+
+Steel cannot be dug. The sea cannot be swum.
+
+## Controls
+
+| Input                                                    | Action                                      |
+| -------------------------------------------------------- | ------------------------------------------- |
+| Click                                                    | Give the chosen tool to a dodo, or place it |
+| Arrow keys, A and D, mouse wheel, or drag the background | Look around                                 |
+| P or Escape                                              | Pause                                       |
+| F                                                        | Three times faster                          |
+| R                                                        | Restart the level                           |
+| M / N                                                    | Mute everything / music on or off           |
+
+The game is made for a computer. Touch works too, best with the phone sideways,
+but it has not been tuned on real devices.
+
+## Run it locally
+
+There is no build step. Serve the folder with any static server:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. You need WebGL 2 and an internet connection,
+because three.js loads from jsDelivr and the font from Google Fonts. The tests
+need only Node.js 22 or newer: `npm test`.
+
+## The original Lemmings
+
+Dodos is a tribute, not a port. It has its own name, characters, levels, art,
+music and code, and is not affiliated with the owners of Lemmings or with the
+projects below. To read about or play the classic:
+
+- [Lemmings on Wikipedia](<https://en.wikipedia.org/wiki/Lemmings_(video_game)>):
+  history of the 1991 game
+- [Lemmings.ts](https://github.com/tomsoftware/Lemmings.ts): a browser remake of
+  the original by tomsoftware
+
+## License
+
+[MIT](LICENSE). [three.js](https://threejs.org) (MIT) and the font Baloo 2 (SIL
+Open Font License) are loaded at runtime under their own licenses.

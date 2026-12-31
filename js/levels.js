@@ -1,0 +1,174 @@
+/**
+ * Levels. Ground is a list of polygons, `steel` a list of [x, y, w, h] boxes nobody can dig.
+ * `zones` are [x0, x1, y] stretches where a teleporter may stand. Unlisted tools are unavailable.
+ */
+const box = (x0, y0, x1, y1) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+/** A floating island with a ragged underside. */
+const island = (x0, x1, y, depth = 90) => {
+  const w = x1 - x0;
+  return [
+    [x0, y],
+    [x1, y],
+    [x1 - 14, y + depth * 0.5],
+    [x1 - w * 0.2, y + depth * 0.85],
+    [x0 + w * 0.55, y + depth * 0.75],
+    [x0 + w * 0.3, y + depth],
+    [x0 + 16, y + depth * 0.5],
+  ];
+};
+/** Ground that continues into the sea. */
+const coast = (x0, x1, y) => [
+  [x0, y],
+  [x1, y],
+  [x1 - 16, y + 70],
+  [x1 + 8, 900],
+  [x0 - 8, 900],
+  [x0 + 16, y + 70],
+];
+
+export const LEVELS = [
+  {
+    name: 'Down to Earth',
+    hint: 'Pick Dig down, then click a dodo. Everybody will happily follow into the hole.',
+    w: 1700,
+    start: [200, 330],
+    home: [1420, 510],
+    ground: [box(-60, 330, 900, 412), box(820, 190, 900, 340), coast(-60, 1760, 510)],
+    tools: { dig: 3 },
+    count: 10,
+    need: 8,
+    time: 150,
+  },
+  {
+    name: 'Headfirst',
+    hint: 'Bash through the hill. A blocker keeps the confused ones out of the sea.',
+    w: 1900,
+    start: [430, 540],
+    home: [1640, 540],
+    ground: [
+      coast(130, 1840, 540),
+      [
+        [800, 560],
+        [815, 300],
+        [900, 240],
+        [1060, 215],
+        [1190, 260],
+        [1270, 310],
+        [1290, 560],
+      ],
+    ],
+    tools: { bash: 2, block: 1 },
+    count: 14,
+    need: 10,
+    time: 180,
+  },
+  {
+    name: 'Stairs to Somewhere',
+    hint: 'Hold the crowd with a blocker while a builder works. Click the blocker to let them go.',
+    w: 2100,
+    start: [230, 590],
+    home: [1900, 370],
+    ground: [coast(-60, 800, 590), coast(1010, 1300, 480), coast(1510, 2160, 370)],
+    tools: { build: 3, block: 1 },
+    count: 16,
+    need: 13,
+    time: 200,
+  },
+  {
+    name: 'Boing',
+    hint: 'A trampoline softens a deadly drop and throws dodos up again. Only useful if the next ledge is higher.',
+    w: 1800,
+    start: [200, 240],
+    home: [1560, 480],
+    ground: [island(-60, 700, 240, 120), coast(560, 840, 640), coast(870, 1860, 480)],
+    tools: { tramp: 1, block: 1, float: 1 },
+    count: 16,
+    need: 12,
+    time: 160,
+  },
+  {
+    name: 'Flight School',
+    hint: 'Press where the trebuchet stands, drag to where the dodos should land, let go. Earplugs advised.',
+    w: 1900,
+    start: [180, 600],
+    home: [1700, 420],
+    ground: [coast(-60, 640, 600), island(860, 1040, 610, 90), coast(1290, 1960, 420)],
+    tools: { treb: 1, block: 1 },
+    count: 18,
+    need: 14,
+    time: 160,
+  },
+  {
+    name: 'Here Today, There Tomorrow',
+    hint: 'Teleporters only work inside the dashed areas. Place the way in first, then the way out.',
+    w: 2200,
+    start: [260, 560],
+    home: [1980, 560],
+    ground: [
+      coast(-60, 2260, 560),
+      box(760, 180, 900, 580),
+      island(1240, 1700, 370, 84),
+      box(1240, 240, 1300, 380),
+      box(1640, 240, 1700, 380),
+    ],
+    steel: [[760, 180, 140, 400]],
+    zones: [
+      [480, 700, 560],
+      [1330, 1480, 370],
+    ],
+    portUses: 18,
+    tools: { port: 1, dig: 2, bash: 1 },
+    count: 18,
+    need: 14,
+    time: 200,
+  },
+  {
+    name: 'The Flying Circus',
+    hint: 'Boing, whoosh, bonk. In that order.',
+    w: 2500,
+    start: [180, 260],
+    home: [2360, 360],
+    ground: [
+      island(-60, 600, 260, 120),
+      coast(480, 740, 650),
+      coast(780, 1270, 490),
+      coast(1700, 2560, 360),
+      box(2010, 130, 2130, 380),
+    ],
+    tools: { tramp: 1, treb: 1, bash: 1, block: 1 },
+    count: 20,
+    need: 14,
+    time: 200,
+  },
+  {
+    name: 'Extinction Is Optional',
+    hint: 'Everything the flock has learned, which is not a lot.',
+    w: 2800,
+    start: [200, 280],
+    home: [2620, 340],
+    ground: [
+      box(-60, 280, 960, 360),
+      coast(-60, 960, 460),
+      box(900, 140, 960, 480),
+      coast(1440, 1900, 450),
+      coast(2110, 2860, 340),
+    ],
+    steel: [[900, 140, 60, 340]],
+    zones: [
+      [640, 860, 460],
+      [1480, 1640, 450],
+    ],
+    portUses: 24,
+    tools: { dig: 2, bash: 1, build: 3, block: 2, float: 2, port: 1 },
+    count: 24,
+    need: 18,
+    time: 260,
+  },
+];
+export const LEVEL_HEIGHT = 800;
+export const SEA = 735;

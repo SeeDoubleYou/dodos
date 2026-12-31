@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import { BOUNCE_HEIGHT, BOUNCE_SPEED, GRAVITY, TRAMPOLINE } from '../config.js';
+import { Backdrop } from './backdrop.js';
+import { DodoView } from './dodo.js';
+import {
+  buildEgg,
+  buildHome,
+  buildPort,
+  buildTramp,
+  buildTreb,
+  buildZone,
+  ghosts,
+  trebAngle,
+} from './gadgets.js';
+import { COLORS } from './palette.js';
+import { Cutout, S, pixelGroup, sx, sy } from './paper.js';
+import { scraps, updateScraps } from './particles.js';
+import { camera, moveCamera, renderer, scene, scrollTo, view } from './stage.js';
+import { TerrainView } from './terrain.js';
+
+let current = null; // scene objects of the level on screen
+let clock = 0;
+scene.add(scraps);
+
+const DOTS = 26;
+const dots = new THREE.InstancedMesh(
+  new THREE.CircleGeometry(0.045, 12),
+  new THREE.MeshBasicMaterial({ color: COLORS.cream }),
+  DOTS,
+);
+dots.frustumCulled = false;
+dots.visible = false;
+const marker = pixelGroup(0, 0, 0.8);
+marker.add(
+  new Cutout(5)
+    .path('M-15 -22L15 -22L0 0Z', COLORS.red, 0)
+    .path('M-9 -19L9 -19L0 -7Z', COLORS.gold, 5, 2)
+    .mesh(),
+);
+marker.visible = false;
+scene.add(dots, marker);
+
+function dispose(root) {
+  root.traverse((o) => {
+    if (o.isInstancedMesh) o.dispose();
+    if (o.isMesh && !o.userData.shared) o.geometry.dispose();
+    o.material?.map?.isCanvasTexture &&
+      o.material.map.image.width > 256 &&
+      o.material.map.dispose();
+  });
+}
+
+/** Build the scene for a new world and drop the previous one. */
+export function showWorld(world) {
+  if (current) {
+    scene.remove(current.root);
+    current.dodos.forEach((v) => v.root.removeFromParent());
+    dispose(current.root);
+  }
+  const root = new THREE.Group(),
+    terrain = new TerrainView(world),
+    backdrop = new Backdrop(world),
+    home = buildHome(world.level.home),
+    zones = (world.level.zones ?? []).map(buildZone);
+  root.add(backdrop.group, terrain.group, buildEgg(world.level.start), home, ...zones);
+  scene.add(root);
+  current = {
+    world,
+    root,
+    terrain,
+    backdrop,
+    home,
+    zones,
+    dodos: new Map(),
+    gadgets: new Map(),
+    ghost: {},
+  };
+  view.levelWidth = world.level.w;
+  scrollTo(world.level.start[0] + view.width * 0.3, true);
+}
+
+function gadget(item, build) {
+  let v = current.gadgets.get(item);
+  if (!v) {
+    v = build();
+    v.position.set(sx(item.x), sy(item.y), 0);
+    current.gadgets.set(item, v);
+    current.root.add(v);
+  }
+  return v;
+}
+function drawGadgets(world, dt) {
+  for (const p of world.ports) {
+    const v = gadget(p, () => buildPort(undefined, p.exit)),
+      live = p.exit || (p.pair && p.uses > 0);
+    v.position.z = -0.3;
+    v.swirl.rotation.z += dt * (live ? 3 : 0);
+    v.scale.setScalar(S * (live || !p.pair ? 1 : 0.85));
+  }
+  for (const t of world.tramps) {
+    const v = gadget(t, () => buildTramp());
+    v.position.z = 0.1;
+    v.bed.position.y = 38.6 - Math.sin(t.squash * 9) * t.squash * 14;
+  }
+  for (const t of world.trebs) {
+    const v = gadget(t, () => buildTreb(t.shot.dir));
+    v.position.z = -0.1;
+    v.arm.rotation.z = trebAngle(t);
+  }
+}
+
+function drawDots(path) {
+  dots.visible = !!path;
+  if (!path) return;
+  const m = new THREE.Matrix4();
+  for (let i = 0; i < DOTS; i++) {
+    const t = ((i + 0.5) / DOTS) * path.time;
+    m.makeTranslation(
+      sx(path.ox + path.vx * t),
+      sy(path.oy + path.vy * t + (GRAVITY * t * t) / 2),
+      0.5,
+    );
+    dots.setMatrixAt(i, m);
+  }
+  dots.instanceMatrix.needsUpdate = true;
+}
+
+/** The see-through gadget under the pointer, and the path dodos would take. */
+function drawPreview(preview) {
+  for (const k in current.ghost) current.ghost[k].visible = false;
+  if (!preview || !ghosts[preview.tool]) return drawDots(null);
+  const { tool, spot, shot } = preview,
+    g = (current.ghost[tool] ??= ghosts[tool]());
+  if (!g.parent) current.root.add(g);
+  g.visible = true;
+  g.position.set(sx(spot.x), sy(spot.y), 0);
+  g.scale.setScalar(S * (spot.ok ? 1 : 0.7));
+  if (tool === 'treb') {
+    g.children[0].scale.x = shot?.dir ?? 1;
+    g.arm.rotation.z = 0.86;
+  }
+  if (tool === 'tramp' && spot.ok) {
+    const vy = -Math.sqrt(2 * GRAVITY * BOUNCE_HEIGHT);
+    return drawDots({ ox: spot.x, oy: spot.y - TRAMPOLINE.h, vx: BOUNCE_SPEED, vy, time: 1.45 });
+  }
+  drawDots(spot.ok ? shot : null);
+}
+
+/** Draw one frame. `ui` tells what the pointer is doing: { tool, hover, preview }. */
+export function draw(dt, ui = {}) {
+  if (!current) return;
+  const { world } = current;
+  clock += dt;
+  moveCamera(dt || 0.016);
+  current.terrain.update();
+  current.backdrop.update(clock, view.x);
+  current.home.flag.rotation.y = Math.sin(clock * 3) * 0.35;
+  current.zones.forEach((z) => {
+    z.sheet.material.opacity = ui.tool === 'port' ? 0.4 + Math.sin(clock * 6) * 0.15 : 0.2;
+  });
+  for (const d of world.dodos) {
+    let v = current.dodos.get(d.id);
+    if (!v) {
+      v = new DodoView(d.id);
+      v.root.traverse((o) => (o.userData.shared = true));
+      current.dodos.set(d.id, v);
+      scene.add(v.root);
+    }
+    v.pose(d, clock, dt);
+  }
+  drawGadgets(world, dt);
+  drawPreview(ui.preview);
+  marker.visible = !!ui.hover;
+  if (ui.hover)
+    marker.position.set(
+      sx(ui.hover.x),
+      sy(ui.hover.y - 122 - Math.abs(Math.sin(clock * 6)) * 8),
+      0.8,
+    );
+  updateScraps(dt);
+  renderer.render(scene, camera);
+}

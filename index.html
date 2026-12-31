@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dodos</title>
+    <meta
+      name="description"
+      content="Dodos is a comedic paper-craft puzzle game in 2.5D, and a homage to Lemmings. Guide a flock of hopeless dodos home with diggers, builders, teleporters, trampolines and trebuchets."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='16' r='12' fill='%232f8f9d'/%3E%3Cpath d='M16 11c9-3 15 2 14 11-1 4-4 4-5 2 0-4-3-5-9-4z' fill='%23f39a2e'/%3E%3Ccircle cx='13' cy='11' r='6' fill='%23fff'/%3E%3Ccircle cx='15' cy='11' r='2.5' fill='%233a2b35'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="Game view"></canvas>
+    <div id="shouts" aria-hidden="true"></div>
+    <p id="hint" role="status"></p>
+
+    <div id="hud" hidden>
+      <div id="tools" role="toolbar" aria-label="Tools"></div>
+      <div id="stats">
+        <strong id="saved"></strong>
+        <span id="clock"></span>
+      </div>
+      <div id="controls">
+        <button id="pause" title="Pause (P)">Pause</button>
+        <button id="fast" title="Faster (F)" aria-pressed="false">Fast</button>
+        <button id="restart" title="Restart level (R)">Restart</button>
+      </div>
+    </div>
+
+    <main id="title" class="screen">
+      <h1>Dodos</h1>
+      <p>
+        They cannot fly. They cannot think. They can only walk. Bring them home before they go
+        extinct again.
+      </p>
+      <div id="levels"></div>
+      <p class="keys">
+        <kbd>1</kbd>-<kbd>8</kbd> tool <kbd>←</kbd><kbd>→</kbd> look around <kbd>P</kbd> pause
+        <kbd>F</kbd> fast <kbd>R</kbd> restart <kbd>M</kbd> mute <kbd>N</kbd> music
+      </p>
+    </main>
+
+    <div id="panel" class="screen" role="dialog" aria-labelledby="panelTitle" hidden>
+      <h2 id="panelTitle"></h2>
+      <p id="panelText"></p>
+      <div class="row">
+        <button class="main" id="panelMain"></button>
+        <button id="panelRetry">Try again</button>
+        <button id="panelMenu">All levels</button>
+      </div>
+    </div>
+
+    <noscript>Dodos needs JavaScript. So do the dodos.</noscript>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
