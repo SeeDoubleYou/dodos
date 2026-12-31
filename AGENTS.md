@@ -11,7 +11,8 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 - Keep it free of a build step: plain HTML, CSS and ES modules.
 - Draw all art in code and synthesize music and effects. The only asset files are
   the dodo voices in `sounds/`: short, trimmed mono MP3s of equal loudness,
-  generated with ElevenLabs Sound Effects. List new takes in `VOICES` in `audio.js`.
+  generated with ElevenLabs. Every voice in `VOICES` in `audio.js` has every word in `WORDS`.
+- Dodo sounds stay under a second and dry: no echo, no slowed playback, at most two at once.
 - A computer with a mouse is the primary target. Touch is secondary.
 - Style: matte cut paper with real depth, colorful dodos, no gloss. Keep it goofy,
   in the texts too.

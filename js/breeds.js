@@ -5,7 +5,7 @@
  * `size` scales the whole bird. `wide` and `tall` stretch the body, `neck` and `legs` are
  * lengths in pixels, `head` scales the head. `eyes` and `pupils` are the radii of the near
  * and the far one, `gaze` is where the pupils rest, as [x, y] from the middle with y up.
- * `voice` picks the recordings, see VOICES in audio.js, and `pitch` their speed.
+ * `voice` picks the recordings, see VOICES in audio.js, and `pitch` how high it sounds.
  * `step` is how fast the feet go and `bounce` how much the bird waddles.
  */
 const BASE = {
@@ -26,8 +26,8 @@ const BASE = {
   ],
   step: 1,
   bounce: 1,
-  voice: 'clown',
-  pitch: 1,
+  voice: 'dopey',
+  pitch: 1.1,
 };
 
 export const BREEDS = [
@@ -35,8 +35,8 @@ export const BREEDS = [
   { tongue: true, brow: true },
   // The dumpling: nearly all belly
   {
-    voice: 'rubber',
-    pitch: 0.72,
+    voice: 'dopey',
+    pitch: 0.95,
     size: 0.98,
     wide: 1.34,
     tall: 0.86,
@@ -55,8 +55,8 @@ export const BREEDS = [
   },
   // The beanpole: mostly neck and knees
   {
-    voice: 'mumble',
-    pitch: 1.2,
+    voice: 'squeaky',
+    pitch: 1.0,
     size: 0.88,
     wide: 0.74,
     tall: 0.92,
@@ -77,7 +77,7 @@ export const BREEDS = [
   },
   // The chick: a head on feet
   {
-    voice: 'rubber',
+    voice: 'squeaky',
     pitch: 1.45,
     size: 0.84,
     wide: 0.86,
@@ -99,8 +99,8 @@ export const BREEDS = [
   },
   // The toucan: tips over any moment
   {
-    voice: 'clown',
-    pitch: 0.8,
+    voice: 'dopey',
+    pitch: 1.4,
     size: 0.95,
     wide: 0.92,
     tall: 0.92,
@@ -117,8 +117,8 @@ export const BREEDS = [
   },
   // The mop: has not seen anything for years
   {
-    voice: 'mumble',
-    pitch: 0.8,
+    voice: 'dopey',
+    pitch: 1.0,
     wide: 1.1,
     tall: 0.95,
     legs: 20,
@@ -139,8 +139,8 @@ export const BREEDS = [
   },
   // The gentleman: dressed for the occasion, whatever it is
   {
-    voice: 'clown',
-    pitch: 1.3,
+    voice: 'squeaky',
+    pitch: 1.15,
     size: 0.94,
     wide: 1.16,
     tall: 1.02,
@@ -160,8 +160,8 @@ export const BREEDS = [
   },
   // The ostrich, according to its mother
   {
-    voice: 'rubber',
-    pitch: 1.0,
+    voice: 'squeaky',
+    pitch: 1.3,
     size: 0.82,
     wide: 1.28,
     tall: 0.72,

@@ -15,7 +15,7 @@ goes extinct again.
 - Ground you can dig and bash through, in any direction the dodos happen to face
 - A code for every level you reach, to continue on another device
 - Eight breeds of paper dodo in six loud plumages, none of them bright
-- Voices by a rubber chicken, a bad chicken impression and somebody without a thought in the world
+- Dodos that talk, with a vocabulary of seven words
 
 ## Tools
 
@@ -27,7 +27,7 @@ goes extinct again.
 | 4   | Block           | Turns everybody around. Click the blocker again to release it                                    |
 | 5   | Umbrella        | Makes any fall safe                                                                              |
 | 6   | Teleporter pair | Works only inside the dashed areas, and only for a limited number of dodos                       |
-| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will scream                     |
+| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will complain                   |
 | 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher |
 
 Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. The sea cannot be swum.
