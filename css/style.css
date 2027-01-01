@@ -200,13 +200,89 @@ button:focus-visible {
   max-width: 46ch;
   margin: 6px auto 16px;
 }
+/* The menu floats on the scene. Only its controls catch the pointer, so the dodo can be poked. */
+#title {
+  position: fixed;
+  inset: 0 50% 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px 0 20px 5vw;
+  pointer-events: none;
+  text-align: center;
+}
+#title :is(button, input) {
+  pointer-events: auto;
+}
+#title > p {
+  max-width: 34ch;
+  margin: 0 0 6px;
+  padding: 9px 22px 7px;
+  background: var(--cream);
+  clip-path: polygon(1% 8%, 99% 0, 100% 92%, 0 100%);
+}
 h1 {
   margin: 0;
-  font-size: clamp(58px, 9vw, 96px);
-  line-height: 0.95;
+  font-size: clamp(84px, 13.5vw, 230px);
+  line-height: 0.78;
   font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  filter: var(--shadow);
+}
+h1 span {
+  display: inline-block;
   color: #c9503f;
-  letter-spacing: -1px;
+  -webkit-text-stroke: 0.17em var(--cream);
+  paint-order: stroke fill;
+  transform: rotate(-5deg);
+}
+h1 span:nth-child(2) {
+  color: #2f8f9d;
+  transform: translateY(0.06em) rotate(6deg);
+}
+h1 span:nth-child(3) {
+  color: #e9a52a;
+  transform: rotate(-3deg);
+}
+h1 span:nth-child(4) {
+  color: #8d5fa8;
+  transform: translateY(0.05em) rotate(9deg);
+}
+h1 span:nth-child(5) {
+  color: #4b9a5c;
+  transform: translateY(-0.03em) rotate(-7deg);
+}
+#menu {
+  display: grid;
+  gap: 10px;
+  width: min(330px, 86vw);
+  filter: var(--shadow);
+}
+#menu button {
+  min-height: 54px;
+  padding: 9px 20px 6px;
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+#menu button:nth-child(even) {
+  clip-path: polygon(0 0, 99% 5%, 98% 100%, 2% 95%);
+}
+#menu small {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+#continue,
+#continue[hidden] + #start {
+  background: var(--gold);
+}
+#menu #continue:hover,
+#continue[hidden] + #start:hover {
+  background: #f8cd5c;
 }
 h2 {
   margin: 0;
@@ -243,22 +319,122 @@ h2 {
   color: #705f66;
   cursor: default;
 }
-.screen .keys {
+#codeForm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 10px;
+  width: min(330px, 86vw);
+  padding: 12px 14px 6px;
+  background: var(--cream);
+  clip-path: polygon(1% 3%, 99% 0, 100% 97%, 0 100%);
+}
+#code {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 12px 0;
+  border: 0;
+  background: #e8d7bb;
+  color: var(--ink);
+  font:
+    800 19px/1.4 'Baloo 2',
+    sans-serif;
+  text-transform: uppercase;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#code:focus-visible {
+  outline: 3px solid var(--red);
+}
+#codeForm button {
+  min-height: 44px;
+  padding: 4px 20px 0;
+  background: var(--gold);
+}
+#codeNote {
+  flex-basis: 100%;
+  max-width: none;
+  min-height: 1.4em;
+  margin: 5px 0 0;
+  font-size: 15px;
+}
+#panelCode b {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--red);
+  letter-spacing: 1px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+#keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
   max-width: none;
   font-size: 15px;
+}
+/* The pause menu: one choice below the other */
+.paused {
+  width: min(480px, 94vw);
+}
+.paused .row {
+  display: grid;
+}
+#toolHelp {
+  width: min(920px, 96vw);
+}
+#toolList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 26px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  line-height: 1.25;
+}
+#toolList li {
+  display: flex;
+  gap: 12px;
+}
+#toolList svg {
+  flex: none;
+  width: 54px;
+  height: 47px;
+}
+#toolList b {
+  font-size: 20px;
+  font-weight: 800;
+}
+#toolList p {
+  margin: 0;
+}
+#languages {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  gap: 6px;
+  filter: var(--shadow);
+}
+#languages button {
+  min-height: 44px;
+  padding: 6px 14px 4px;
+}
+#languages [aria-pressed='true'] {
+  background: var(--gold);
 }
 .screen kbd {
   display: inline-block;
   min-width: 22px;
-  margin: 0 1px 0 9px;
+  margin: 0 5px 0 0;
   padding: 0 5px;
   background: #e8d7bb;
   font:
     800 14px/1.5 'Baloo 2',
     sans-serif;
-}
-.screen kbd + kbd {
-  margin-left: 1px;
 }
 .row {
   display: flex;
@@ -305,6 +481,9 @@ h2 {
   #levels {
     grid-template-columns: repeat(2, 1fr);
   }
+  #toolList {
+    grid-template-columns: 1fr;
+  }
   #tools {
     flex-wrap: wrap;
   }
@@ -338,14 +517,54 @@ h2 {
   #clock {
     font-size: 12px;
   }
+  #title {
+    gap: 7px;
+    padding-block: 8px;
+  }
+  #title > p {
+    display: none;
+  }
   h1 {
-    font-size: 44px;
+    font-size: min(13vw, 21vh);
+  }
+  #menu {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  #menu button {
+    min-height: 46px;
+    padding: 5px 8px 3px;
+    font-size: 17px;
+  }
+  #menu small {
+    font-size: 12px;
   }
   #levels button {
     min-height: 58px;
   }
-  .keys {
-    display: none;
+  .screen p {
+    margin-bottom: 10px;
+  }
+  .row button {
+    padding-block: 8px 6px;
+  }
+}
+/* Tall screens: the menu on top, the dodo below */
+@media (max-aspect-ratio: 95/100) {
+  #title {
+    inset: 0;
+    justify-content: start;
+    padding: max(5vh, 74px) 4vw 0; /* below the language buttons */
+  }
+  h1 {
+    font-size: min(25vw, 15vh);
+  }
+  #menu {
+    grid-template-columns: 1fr 1fr;
+  }
+  #menu button {
+    padding-inline: 8px;
+    font-size: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

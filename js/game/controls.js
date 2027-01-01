@@ -1,10 +1,23 @@
 import { audio } from '../audio.js';
 import { TOOLS } from '../config.js';
+import { t } from '../i18n.js';
+import { mascotLook, pokeMascot } from '../render/mascot.js';
 import { scrollBy, toLevel, view } from '../render/stage.js';
-import { hint } from '../ui.js';
+import { hint, inMenu, shoutOut, showCodeForm, showToolHelp } from '../ui.js';
 import { $ } from '../utils.js';
 import { assign, canAssign } from './dodo.js';
-import { openTitle, panelMain, pickTool, pressNuke, restart, togglePause } from './flow.js';
+import {
+  continueGame,
+  enterCode,
+  openLevels,
+  openTitle,
+  panelMain,
+  pickTool,
+  pressNuke,
+  restart,
+  startLevel,
+  togglePause,
+} from './flow.js';
 import { aim, place, spot } from './gadgets.js';
 import { game } from './state.js';
 import { isActive } from './world.js';
@@ -12,8 +25,9 @@ import { isActive } from './world.js';
 const REACH = 62; // how close to a dodo a click has to be
 const pointer = { x: 0, y: 0, over: false, down: null, panning: false };
 const held = new Set();
+let pokes = 0;
 
-const onGround = () => TOOLS.find((t) => t.id === game.tool)?.on === 'ground';
+const onGround = () => TOOLS.find(({ id }) => id === game.tool)?.on === 'ground';
 
 /** The dodo under the pointer, preferring one the tool can help. */
 function dodoAt([x, y]) {
@@ -60,30 +74,17 @@ function useTool(at) {
   if (tool === 'treb') {
     const plan = trebuchetPlan(at);
     if (place(world, 'treb', ...pointer.down, plan.target)) game.tool = null;
-    else
-      hint(
-        plan.spot.ok
-          ? 'Too far, or too close. Drag to a spot within reach.'
-          : 'A trebuchet needs flat, free ground.',
-        4,
-      );
+    else hint(plan.spot.ok ? t('hints.trebReach') : t('hints.trebGround'), 4);
   } else if (onGround()) {
     if (!place(world, tool, ...at))
-      hint(
-        tool === 'port'
-          ? 'Teleporters only work on flat ground inside a dashed area.'
-          : 'That needs flat, free ground.',
-        4,
-      );
-    else if (tool === 'port' && world.ports.some((p) => !p.pair))
-      hint('That is the way in. Now place the way out.', 5);
+      hint(tool === 'port' ? t('hints.portGround') : t('hints.ground'), 4);
+    else if (tool === 'port' && world.ports.some((p) => !p.pair)) hint(t('hints.portOut'), 5);
     else game.tool = null;
   } else {
     const d = dodoAt(at);
     if (!d) return;
-    if (!tool) return hint('Pick a tool below first, then click a dodo.', 4);
-    if (!assign(world, d, tool) && tool === 'bash')
-      hint('Nothing to bash here. Wait until the dodo stands next to the wall.', 4);
+    if (!tool) return hint(t('hints.pickTool'), 4);
+    if (!assign(world, d, tool) && tool === 'bash') hint(t('hints.bash'), 4);
   }
 }
 
@@ -91,6 +92,10 @@ const canvas = $('view');
 canvas.addEventListener('pointerdown', (e) => {
   audio.start();
   Object.assign(pointer, { x: e.clientX, y: e.clientY, over: true });
+  if (game.state === 'title' && pokeMascot(e.clientX, e.clientY)) {
+    audio.play({ type: 'launch', id: pokes++ }); // it does impressions of the others
+    shoutOut('scream', ...toLevel(e.clientX, e.clientY));
+  }
   if (game.state !== 'play') return;
   canvas.setPointerCapture(e.pointerId);
   const at = toLevel(e.clientX, e.clientY);
@@ -128,10 +133,12 @@ const toggleFast = () => (game.fast = !game.fast);
 const KEYS = { p: togglePause, escape: togglePause, f: toggleFast, r: restart, x: pressNuke };
 addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'code') return;
   if (key === 'm') return audio.toggleMute();
   if (key === 'n') return audio.toggleMusic();
-  if (game.state === 'title' || e.repeat) return;
+  if (key === 'escape' && game.state === 'levels') return openTitle();
+  if (key === 'escape' && !$('toolHelp').hidden) return showToolHelp(false);
+  if (inMenu() || e.repeat) return;
   held.add(key);
   if (key === 'p' || key === 'escape' || game.state === 'play') KEYS[key]?.();
   const tool = TOOLS[key - 1];
@@ -160,4 +167,25 @@ click('nuke', pressNuke);
 click('restart', restart);
 click('panelMain', panelMain);
 click('panelRetry', restart);
-click('panelMenu', openTitle);
+click('panelMenu', openLevels);
+click('panelTools', () => showToolHelp(true));
+click('panelQuit', openTitle);
+click('toolHelpBack', () => showToolHelp(false));
+click('continue', continueGame);
+click('start', () => startLevel(0));
+click('openCode', () => showCodeForm($('codeForm').hidden));
+click('openLevels', openLevels);
+click('levelsBack', openTitle);
+addEventListener('pointermove', (e) => game.state === 'title' && mascotLook(e.clientX, e.clientY));
+$('code').addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  showCodeForm(false);
+  $('openCode').focus();
+});
+
+$('codeForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('code').blur(); // hands the keyboard back to the game
+  enterCode($('code').value);
+  $('code').value = '';
+});

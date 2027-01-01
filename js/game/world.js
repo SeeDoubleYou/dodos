@@ -62,7 +62,7 @@ function release(world) {
     cooldown: 0,
   };
   world.dodos.push(dodo);
-  emit(world, 'spawn', dodo.x, dodo.y);
+  emit(world, 'spawn', dodo.x, dodo.y, { id: dodo.id });
 }
 
 export function stepWorld(world, dt = STEP) {

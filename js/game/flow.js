@@ -1,31 +1,53 @@
 import { audio } from '../audio.js';
-import { LEVELS } from '../levels.js';
+import { onLanguage, t } from '../i18n.js';
+import { LEVELS, levelByCode } from '../levels.js';
 import { showWorld } from '../render/draw.js';
-import { buildLevels, buildTools, hint, setState, showPanel } from '../ui.js';
+import {
+  buildLevels,
+  buildMenu,
+  buildTools,
+  codeNote,
+  hint,
+  levelTitle,
+  setState,
+  showPanel,
+} from '../ui.js';
 import { store } from '../utils.js';
 import { nuke } from './dodo.js';
 import { game } from './state.js';
 import { createWorld, onlyBlockers, outcome } from './world.js';
 
-const WINS = [
-  'Not extinct today',
-  'Against all odds',
-  'Evolution takes the credit',
-  'A proud day for flightless birds',
-];
-const LOSSES = [
-  'Slightly more extinct',
-  'Natural selection was here',
-  'The dodos blame you',
-  'Well, that is history repeating',
-];
-
-export function openTitle() {
+/** A fresh flock wanders about behind the menus. */
+export function restartBackground() {
   game.world = createWorld(LEVELS[game.level]);
   showWorld(game.world);
-  buildLevels(store.get('unlocked', 0), store.get('best', {}), startLevel);
+}
+
+function openMenu(state) {
+  restartBackground();
   hint('');
-  setState('title');
+  setState(state);
+}
+export function openTitle() {
+  buildMenu(store.get('unlocked', 0));
+  openMenu('title');
+}
+export function openLevels() {
+  const unlocked = store.get('unlocked', 0);
+  buildMenu(unlocked);
+  buildLevels(unlocked, store.get('best', {}), startLevel);
+  openMenu('levels');
+}
+export const continueGame = () => startLevel(store.get('unlocked', 0));
+
+const unlock = (i) => store.set('unlocked', Math.max(store.get('unlocked', 0), i));
+
+/** Continue with a code from another device. */
+export function enterCode(text) {
+  const i = levelByCode(text);
+  if (i < 0) return codeNote(t('title.badCode'));
+  unlock(i);
+  startLevel(i);
 }
 
 export function startLevel(i) {
@@ -38,7 +60,7 @@ export function startLevel(i) {
   game.tool = null;
   buildTools(pickTool);
   setState('play');
-  hint(`${LEVELS[i].name}. ${LEVELS[i].hint}`, 11);
+  hint(levelTitle(i), 4);
 }
 export const restart = () => startLevel(game.level);
 
@@ -68,17 +90,17 @@ let hintedWorld = null;
 function hintBlockers() {
   if (hintedWorld === game.world || !onlyBlockers(game.world)) return;
   hintedWorld = game.world;
-  hint('Only blockers are left. Release them with the Block tool, or press Nuke twice.', 10);
+  hint(t('hints.blockers'), 10);
 }
+
+const showPauseMenu = () =>
+  showPanel({ title: t('pause.title'), text: t('pause.text'), main: t('pause.continue') });
 
 export function togglePause() {
   if (game.state === 'play') {
+    hint('');
     setState('paused');
-    showPanel({
-      title: 'Paused',
-      text: 'The dodos have already forgotten what they were doing.',
-      main: 'Carry on',
-    });
+    showPauseMenu();
   } else if (game.state === 'paused') setState('play');
 }
 
@@ -92,24 +114,21 @@ export function checkEnd() {
     last = level === LEVELS.length - 1,
     best = store.get('best', {});
   if (won) {
-    store.set(
-      'unlocked',
-      Math.max(store.get('unlocked', 0), Math.min(level + 1, LEVELS.length - 1)),
-    );
+    unlock(Math.min(level + 1, LEVELS.length - 1));
     best[level] = Math.max(best[level] ?? 0, world.home);
     store.set('best', best);
   }
   audio.play({ type: result });
   hint('');
   setState('done');
-  const titles = won ? WINS : LOSSES;
+  const titles = t(won ? 'end.wins' : 'end.losses'),
+    note = won ? (last ? t('end.last') : '') : t('end.needed', { need });
   showPanel({
-    title: world.home === count ? 'Every single one!' : titles[level % titles.length],
-    text: won
-      ? `${world.home} of ${count} dodos made it home.${last ? ' That was the last level. The species is safe with you.' : ''}`
-      : `${world.home} of ${count} dodos made it home. You needed ${need}.`,
-    main: won ? (last ? 'All levels' : 'Next level') : 'Try again',
+    title: world.home === count ? t('end.all') : titles[level % titles.length],
+    text: `${t('end.home', { home: world.home, count })} ${note}`,
+    main: t(won ? (last ? 'title.levels' : 'end.next') : 'end.retry'),
     retry: won,
+    code: won && !last ? LEVELS[level + 1].code : '',
   });
 }
 
@@ -117,6 +136,14 @@ export function checkEnd() {
 export function panelMain() {
   if (game.state === 'paused') return setState('play');
   if (outcome(game.world) !== 'won') return restart();
-  if (game.level === LEVELS.length - 1) return openTitle();
+  if (game.level === LEVELS.length - 1) return openLevels();
   startLevel(game.level + 1);
 }
+
+/** Texts that were put on the page by hand have to be put there again. */
+onLanguage(() => {
+  if (game.state === 'title') return buildMenu(store.get('unlocked', 0));
+  hint('');
+  buildTools(pickTool);
+  if (game.state === 'paused') showPauseMenu();
+});

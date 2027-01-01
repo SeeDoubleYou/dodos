@@ -9,7 +9,10 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 - Keep the game original. Do not copy Lemmings' name, characters, levels, art,
   sprites, sounds or music, or code from other Lemmings projects.
 - Keep it free of a build step: plain HTML, CSS and ES modules.
-- Synthesize all audio and draw all art in code. There are no asset files.
+- Draw all art in code and synthesize music and effects. The only asset files are
+  the dodo voices in `sounds/`: short, trimmed mono MP3s of equal loudness,
+  generated with ElevenLabs. Every voice in `VOICES` in `audio.js` has every word in `WORDS`.
+- Dodo sounds stay under a second and dry: no echo, no slowed playback, at most two at once.
 - A computer with a mouse is the primary target. Touch is secondary.
 - Style: matte cut paper with real depth, colorful dodos, no gloss. Keep it goofy,
   in the texts too.
@@ -19,6 +22,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 - `index.html`: markup and the import map
 - `css/style.css`: all styles
 - `js/`: the game, see the code map
+- `sounds/`: the dodo voices
 - `tests/`: Node tests, including a known solution for every level
 - `.prettierrc.json`: formatting; run `npx prettier --write .` before committing
 - `.github/workflows/pages.yml`: tests, then deploys to GitHub Pages
@@ -29,7 +33,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 
 - Local: `python3 -m http.server 8000`, then open <http://localhost:8000>
 - Every push to `main` deploys, once GitHub Pages is set to "GitHub Actions" in
-  the repository settings. The workflow copies `index.html`, `css` and `js` into
+  the repository settings. The workflow copies `index.html`, `css`, `js` and `sounds` into
   `_site`, so extend its "Assemble site" step for any new top-level path.
 - The site is served from `/dodos/`, so use relative URLs for local files.
 
@@ -37,28 +41,31 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 
 `js/main.js` starts everything and owns the loop.
 
-| File                                             | Contents                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------- |
-| `config.js`                                      | All rule constants and the tool list                          |
-| `levels.js`                                      | `LEVELS`, level height and sea level                          |
-| `utils.js`                                       | Helpers, `store` (localStorage)                               |
-| `audio.js`                                       | Web Audio synth: dodo voices, effects, music                  |
-| `ui.js`, `icons.js`                              | HUD, panels, hints, shouted words, tool icons                 |
-| `debug.js`                                       | The `window.DODOS` test hook                                  |
-| `game/world.js`                                  | A running level: creation, one fixed step, outcome            |
-| `game/dodo.js`                                   | Dodo states and who may get which tool                        |
-| `game/gadgets.js`                                | Teleporters, trebuchets, trampolines                          |
-| `game/terrain.js`                                | Diggable ground                                               |
-| `game/flow.js`                                   | Title, starting and ending levels, pause                      |
-| `game/controls.js`                               | Mouse, touch and keyboard                                     |
-| `game/state.js`                                  | `game`: the session state                                     |
-| `render/stage.js`                                | Renderer, camera, light, screen and level coordinates         |
-| `render/paper.js`                                | Paper material and `Cutout`, which extrudes shapes into cards |
-| `render/palette.js`                              | All scene colors and the plumages in `FLOCK`                  |
-| `render/dodo.js`                                 | The paper puppet and its poses                                |
-| `render/terrain.js`, `backdrop.js`, `gadgets.js` | The rest of the scenery                                       |
-| `render/particles.js`, `effects.js`              | Paper scraps; events to sound and effects                     |
-| `render/draw.js`                                 | Draws the current world                                       |
+| File                                             | Contents                                                                |
+| ------------------------------------------------ | ----------------------------------------------------------------------- |
+| `config.js`                                      | All rule constants and the tool list                                    |
+| `levels.js`                                      | `LEVELS`, level height and sea level                                    |
+| `breeds.js`                                      | `BREEDS`: body, face, gait and voice of each kind of dodo               |
+| `utils.js`                                       | Helpers, `store` (localStorage)                                         |
+| `audio.js`                                       | Dodo voices (recordings), synthesized effects, music                    |
+| `i18n.js`, `lang/`                               | `t(key)`, language choice; all texts per language, `en` is the fallback |
+| `ui.js`, `icons.js`                              | HUD, panels, hints, shouted words, tool icons                           |
+| `debug.js`                                       | The `window.DODOS` test hook                                            |
+| `game/world.js`                                  | A running level: creation, one fixed step, outcome                      |
+| `game/dodo.js`                                   | Dodo states and who may get which tool                                  |
+| `game/gadgets.js`                                | Teleporters, trebuchets, trampolines                                    |
+| `game/terrain.js`                                | Diggable ground                                                         |
+| `game/flow.js`                                   | Title, level list, starting and ending levels, pause                    |
+| `game/controls.js`                               | Mouse, touch and keyboard                                               |
+| `game/state.js`                                  | `game`: the session state                                               |
+| `render/stage.js`                                | Renderer, camera, light, screen and level coordinates                   |
+| `render/paper.js`                                | Paper material and `Cutout`, which extrudes shapes into cards           |
+| `render/palette.js`                              | All scene colors and the plumages in `FLOCK`                            |
+| `render/dodo.js`                                 | The paper puppet and its poses                                          |
+| `render/terrain.js`, `backdrop.js`, `gadgets.js` | The rest of the scenery                                                 |
+| `render/particles.js`, `effects.js`              | Paper scraps; events to sound and effects                               |
+| `render/mascot.js`                               | The enormous dodo on the title screen                                   |
+| `render/draw.js`                                 | Draws the current world                                                 |
 
 ## Core concepts
 
@@ -82,7 +89,7 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 
 ## Adding or changing levels
 
-Add an entry to `LEVELS` and a solution at the same index in
+Add an entry to `LEVELS` with a unique `code` of letters only, and a solution at the same index in
 `tests/solutions.js`. The tests check that the solution wins and that doing
 nothing loses. Falls over 190 pixels are deadly, steps up to 18 are walkable, and
 a trebuchet reaches 950.

@@ -21,47 +21,87 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <canvas id="view" aria-label="Game view"></canvas>
+    <canvas id="view" data-t-aria-label="hud.view"></canvas>
     <div id="shouts" aria-hidden="true"></div>
     <p id="hint" role="status"></p>
 
     <div id="hud" hidden>
-      <div id="tools" role="toolbar" aria-label="Tools"></div>
+      <div id="tools" role="toolbar" data-t-aria-label="hud.tools"></div>
       <div id="stats">
         <strong id="saved"></strong>
         <span id="clock"></span>
       </div>
       <div id="controls">
-        <button id="pause" title="Pause (P)">Pause</button>
-        <button id="fast" title="Faster (F)" aria-pressed="false">Fast</button>
-        <button id="nuke" title="Nuke everybody who is left (X, twice)">Nuke</button>
-        <button id="restart" title="Restart level (R)">Restart</button>
+        <button id="pause" data-t="hud.pause" data-t-title="hud.pauseTitle"></button>
+        <button
+          id="fast"
+          data-t="hud.fast"
+          data-t-title="hud.fastTitle"
+          aria-pressed="false"
+        ></button>
+        <button id="nuke" data-t-title="hud.nukeTitle"></button>
+        <button id="restart" data-t="hud.restart" data-t-title="hud.restartTitle"></button>
       </div>
     </div>
 
-    <main id="title" class="screen">
-      <h1>Dodos</h1>
-      <p>
-        They cannot fly. They cannot think. They can only walk. Bring them home before they go
-        extinct again.
-      </p>
-      <div id="levels"></div>
-      <p class="keys">
-        <kbd>1</kbd>-<kbd>8</kbd> tool <kbd>←</kbd><kbd>→</kbd> look around <kbd>P</kbd> pause
-        <kbd>F</kbd> fast <kbd>X</kbd><kbd>X</kbd> nuke <kbd>R</kbd> restart <kbd>M</kbd> mute
-        <kbd>N</kbd> music
-      </p>
+    <main id="title">
+      <h1 aria-label="Dodos">
+        <span>D</span><span>o</span><span>d</span><span>o</span><span>s</span>
+      </h1>
+      <p data-t="title.intro"></p>
+      <div id="menu">
+        <button id="continue" hidden><span data-t="title.continue"></span> <small></small></button>
+        <button id="start" data-t="title.start"></button>
+        <button
+          id="openCode"
+          data-t="title.openCode"
+          aria-expanded="false"
+          aria-controls="codeForm"
+        ></button>
+        <button id="openLevels" data-t="title.levels" hidden></button>
+      </div>
+      <form id="codeForm" autocomplete="off" hidden>
+        <input
+          id="code"
+          maxlength="20"
+          autocapitalize="characters"
+          spellcheck="false"
+          data-t-aria-label="title.code"
+          data-t-placeholder="title.codePlaceholder"
+        />
+        <button data-t="title.go"></button>
+        <p id="codeNote" role="status"></p>
+      </form>
     </main>
+
+    <div id="levelScreen" class="screen" role="region" aria-labelledby="levelsTitle" hidden>
+      <h2 id="levelsTitle" data-t="title.levels"></h2>
+      <p id="ownCode"></p>
+      <div id="levels"></div>
+      <div class="row"><button id="levelsBack" data-t="levelList.back"></button></div>
+    </div>
 
     <div id="panel" class="screen" role="dialog" aria-labelledby="panelTitle" hidden>
       <h2 id="panelTitle"></h2>
       <p id="panelText"></p>
+      <p id="panelCode" hidden><span data-t="end.code"></span> <b></b></p>
       <div class="row">
         <button class="main" id="panelMain"></button>
-        <button id="panelRetry">Try again</button>
-        <button id="panelMenu">All levels</button>
+        <button id="panelRetry" data-t="end.retry"></button>
+        <button id="panelMenu" data-t="title.levels"></button>
+        <button id="panelTools" data-t="pause.tools"></button>
+        <button id="panelQuit" data-t="pause.quit"></button>
       </div>
     </div>
+
+    <div id="toolHelp" class="screen" role="dialog" aria-labelledby="toolHelpTitle" hidden>
+      <h2 id="toolHelpTitle" data-t="toolHelp.title"></h2>
+      <ul id="toolList"></ul>
+      <p id="keys"></p>
+      <div class="row"><button class="main" id="toolHelpBack" data-t="toolHelp.back"></button></div>
+    </div>
+
+    <div id="languages" role="group" data-t-aria-label="title.language"></div>
 
     <noscript>Dodos needs JavaScript. So do the dodos.</noscript>
     <script type="importmap">
@@ -72,6 +112,8 @@
         }
       }
     </script>
+    <!-- First, so that the texts do not wait for three.js -->
+    <script type="module" src="js/i18n.js"></script>
     <script type="module" src="js/main.js"></script>
   </body>
 </html>

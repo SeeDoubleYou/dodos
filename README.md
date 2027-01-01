@@ -13,8 +13,10 @@ goes extinct again.
 
 - Eight handmade levels in a world of cut paper
 - Ground you can dig and bash through, in any direction the dodos happen to face
-- A flock of paper puppets in six loud plumages
-- Synthesized music and sound, including a personal scream for every launch
+- A code for every level you reach, to continue on another device
+- Eight breeds of paper dodo in six loud plumages, none of them bright
+- Dodos that talk, with a vocabulary of seven words
+- English and Dutch. The browser picks, and the title screen and pause menu can switch
 
 ## Tools
 
@@ -26,7 +28,7 @@ goes extinct again.
 | 4   | Block           | Turns everybody around. Click the blocker again to release it                                    |
 | 5   | Umbrella        | Makes any fall safe                                                                              |
 | 6   | Teleporter pair | Works only inside the dashed areas, and only for a limited number of dodos                       |
-| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will scream                     |
+| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will complain                   |
 | 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher |
 
 Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. The sea cannot be swum.
@@ -35,9 +37,10 @@ Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. 
 
 | Input                                                    | Action                                                    |
 | -------------------------------------------------------- | --------------------------------------------------------- |
+| Click a dodo on the title screen                         | It has opinions about that                                |
 | Click                                                    | Give the chosen tool to a dodo, or place it               |
 | Arrow keys, A and D, mouse wheel, or drag the background | Look around                                               |
-| P or Escape                                              | Pause                                                     |
+| P or Escape                                              | Pause menu, with a description of every tool              |
 | F                                                        | Three times faster                                        |
 | X, twice                                                 | Nuke everybody who is left, for when only blockers remain |
 | R                                                        | Restart the level                                         |
@@ -71,5 +74,6 @@ projects below. To read about or play the classic:
 
 ## License
 
-[MIT](LICENSE). [three.js](https://threejs.org) (MIT) and the font Baloo 2 (SIL
+[MIT](LICENSE), except for the dodo voices in `sounds/`. Those were generated with
+[ElevenLabs](https://elevenlabs.io) and fall under its terms. [three.js](https://threejs.org) (MIT) and the font Baloo 2 (SIL
 Open Font License) are loaded at runtime under their own licenses.
