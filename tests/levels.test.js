@@ -6,6 +6,7 @@ import { place, spot } from '../js/game/gadgets.js';
 import { createWorld, outcome, stepWorld } from '../js/game/world.js';
 import en from '../js/lang/en.js';
 import { LEVELS } from '../js/levels.js';
+import { ROUGH, THEMES } from '../js/render/palette.js';
 import { SOLUTIONS } from './solutions.js';
 
 /** Play a level. Each step waits for a dodo that matches `when`, or acts at once without it. */
@@ -93,5 +94,13 @@ LEVELS.forEach((level, i) => {
   });
   test(`level ${i + 1} "${en.levels[i]}" is not won by doing nothing`, () => {
     assert.equal(outcome(play(level).world), 'lost');
+  });
+});
+
+test('every level has a background and known ground, and neighbors look different', () => {
+  LEVELS.forEach(({ theme, rough = [] }, i) => {
+    assert.ok(THEMES[theme], `level ${i + 1} has theme ${theme}`);
+    assert.notEqual(theme, LEVELS[i + 1]?.theme, `levels ${i + 1} and ${i + 2} look the same`);
+    for (const [, , , kind] of rough) assert.ok(ROUGH[kind] && en.hints.rough[kind], kind);
   });
 });

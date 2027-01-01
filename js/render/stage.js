@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { LEVEL_HEIGHT } from '../levels.js';
 import { $, clamp, lerp } from '../utils.js';
-import { COLORS } from './palette.js';
 import { S, sy } from './paper.js';
 
 export const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true });
@@ -9,20 +8,28 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 export const scene = new THREE.Scene();
-scene.background = new THREE.Color(COLORS.sky);
+scene.background = new THREE.Color();
 
 const VIEW_HEIGHT = LEVEL_HEIGHT * 1.09, // pixels of the level that fit on screen
   TILT = 0.17; // a gentle look from above, so that thickness is visible
 export const camera = new THREE.PerspectiveCamera(17, 1, 2, 900);
 const distance = (VIEW_HEIGHT * S) / 2 / Math.tan((camera.fov * Math.PI) / 360);
 
-scene.add(new THREE.AmbientLight('#ffffff', 1.95));
-const sun = new THREE.DirectionalLight('#fff4e2', 2.35);
+const ambient = new THREE.AmbientLight(),
+  sun = new THREE.DirectionalLight();
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 sun.shadow.normalBias = 0.012;
 sun.shadow.radius = 2.5;
-scene.add(sun, sun.target);
+scene.add(ambient, sun, sun.target);
+
+export function setTheme({ sky, light: [shade, low, shine, high] }) {
+  scene.background.set(sky);
+  ambient.color.set(shade);
+  ambient.intensity = low;
+  sun.color.set(shine);
+  sun.intensity = high;
+}
 
 /** `overview` goes from 0, the normal view, to 1, the whole level. */
 export const view = { x: 800, target: 800, width: 1600, levelWidth: 1600, overview: 0 };

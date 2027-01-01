@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { TREBUCHET } from '../config.js';
 import { COLORS as C } from './palette.js';
-import { Cutout, ghostPaper, paper, pixelGroup } from './paper.js';
+import { Cutout, ghostPaper, glowing, paper, pixelGroup } from './paper.js';
 
 const ZIG = [
   [92, 0],
@@ -45,7 +45,9 @@ export function buildEgg([x, y]) {
   return g;
 }
 
-export function buildHome([x, y]) {
+const DOOR = 'M-25 4V-42C-25 -70 25 -70 25 -42V4Z';
+/** `lit` leaves a light on behind the door, for the night. */
+export function buildHome([x, y], lit) {
   const g = pixelGroup(x, y, -0.25),
     egg = (k, dx = 0) =>
       `M${-84 * k + dx} 4C${-84 * k + dx} ${-100 * k} ${-44 * k + dx} ${-176 * k} ${dx} ${-176 * k}S${84 * k + dx} ${-100 * k} ${84 * k + dx} 4Z`;
@@ -53,7 +55,7 @@ export function buildHome([x, y]) {
     .path(egg(1), '#dcc9ae', -34, 10)
     .path(egg(1), C.cream, -10, 26)
     .path('M-34 4V-44C-34 -82 34 -82 34 -44V4Z', C.wood2, 17, 6)
-    .path('M-25 4V-42C-25 -70 25 -70 25 -42V4Z', C.gold, 23, 3)
+    .path(DOOR, C.gold, 23, 3)
     .oval(0, -118, 17, 17, C.wood2, 17, 5)
     .oval(0, -118, 12, 12, '#8fc7cf', 22, 2)
     .oval(-44, -70, 10, 9, C.red, 17, 3)
@@ -70,6 +72,10 @@ export function buildHome([x, y]) {
       0,
     );
   g.add(c.mesh());
+  if (lit)
+    g.add(
+      new Cutout(1).path(DOOR, '#ffd45e', 26).oval(0, -118, 12, 12, '#ffe9a0', 25).mesh(glowing),
+    );
   g.flag = new Cutout(4).path('M2 -230L54 -214L2 -196Z', C.red, 2).mesh();
   g.add(g.flag);
   return g;

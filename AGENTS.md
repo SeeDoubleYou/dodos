@@ -41,31 +41,32 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 
 `js/main.js` starts everything and owns the loop.
 
-| File                                             | Contents                                                                |
-| ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `config.js`                                      | All rule constants and the tool list                                    |
-| `levels.js`                                      | `LEVELS`, level height and sea level                                    |
-| `breeds.js`                                      | `BREEDS`: body, face, gait and voice of each kind of dodo               |
-| `utils.js`                                       | Helpers, `store` (localStorage)                                         |
-| `audio.js`                                       | Dodo voices (recordings), synthesized effects, music                    |
-| `i18n.js`, `lang/`                               | `t(key)`, language choice; all texts per language, `en` is the fallback |
-| `ui.js`, `icons.js`                              | HUD, panels, hints, shouted words, tool icons                           |
-| `debug.js`                                       | The `window.DODOS` test hook                                            |
-| `game/world.js`                                  | A running level: creation, one fixed step, outcome                      |
-| `game/dodo.js`                                   | Dodo states and who may get which tool                                  |
-| `game/gadgets.js`                                | Teleporters, trebuchets, trampolines                                    |
-| `game/terrain.js`                                | Diggable ground                                                         |
-| `game/flow.js`                                   | Title, level list, starting and ending levels, pause                    |
-| `game/controls.js`                               | Mouse, touch and keyboard                                               |
-| `game/state.js`                                  | `game`: the session state                                               |
-| `render/stage.js`                                | Renderer, camera, light, screen and level coordinates                   |
-| `render/paper.js`                                | Paper material and `Cutout`, which extrudes shapes into cards           |
-| `render/palette.js`                              | All scene colors and the plumages in `FLOCK`                            |
-| `render/dodo.js`                                 | The paper puppet and its poses                                          |
-| `render/terrain.js`, `backdrop.js`, `gadgets.js` | The rest of the scenery                                                 |
-| `render/particles.js`, `effects.js`              | Paper scraps; events to sound and effects                               |
-| `render/mascot.js`                               | The enormous dodo on the title screen                                   |
-| `render/draw.js`                                 | Draws the current world                                                 |
+| File                                             | Contents                                                                   |
+| ------------------------------------------------ | -------------------------------------------------------------------------- |
+| `config.js`                                      | All rule constants and the tool list                                       |
+| `levels.js`                                      | `LEVELS`, level height and sea level                                       |
+| `breeds.js`                                      | `BREEDS`: body, face, gait and voice of each kind of dodo                  |
+| `utils.js`                                       | Helpers, `store` (localStorage)                                            |
+| `audio.js`                                       | Dodo voices (recordings), synthesized effects, music                       |
+| `i18n.js`, `lang/`                               | `t(key)`, language choice; all texts per language, `en` is the fallback    |
+| `ui.js`, `icons.js`                              | HUD, panels, hints, shouted words, tool icons                              |
+| `debug.js`                                       | The `window.DODOS` test hook                                               |
+| `game/world.js`                                  | A running level: creation, one fixed step, outcome                         |
+| `game/dodo.js`                                   | Dodo states and who may get which tool                                     |
+| `game/gadgets.js`                                | Teleporters, trebuchets, trampolines                                       |
+| `game/terrain.js`                                | Diggable ground                                                            |
+| `game/flow.js`                                   | Title, level list, starting and ending levels, pause                       |
+| `game/controls.js`                               | Mouse, touch and keyboard                                                  |
+| `game/state.js`                                  | `game`: the session state                                                  |
+| `render/stage.js`                                | Renderer, camera, light, screen and level coordinates                      |
+| `render/paper.js`                                | Paper material and `Cutout`, which extrudes shapes into cards              |
+| `render/palette.js`                              | Scene colors, plumages in `FLOCK`, `ROUGH` ground, backgrounds in `THEMES` |
+| `render/dodo.js`                                 | The paper puppet and its poses                                             |
+| `render/terrain.js`, `backdrop.js`, `gadgets.js` | The rest of the scenery                                                    |
+| `render/rough.js`                                | What grows on mud, ice, brambles and mushrooms                             |
+| `render/particles.js`, `effects.js`              | Paper scraps; events to sound and effects                                  |
+| `render/mascot.js`                               | The enormous dodo on the title screen                                      |
+| `render/draw.js`                                 | Draws the current world                                                    |
 
 ## Core concepts
 
@@ -84,10 +85,11 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
   the trampoline's own level is deadly on purpose. After a launch it is the
   trebuchet's ground.
 - A teleporter pair costs one tool and two placements. It is one-way, and stops
-  after `portUses` dodos. On `mud` it sinks (`world.sunk`, for show) and costs nothing.
+  after `portUses` dodos. On `rough` ground (mud, ice, brambles, mushrooms; same rule,
+  different look) it gets rejected (`world.rejects`, for show) and costs nothing.
   It does not hold on ground that somebody made either (`loose`: tunnels, craters, stairs), or a dug
-  hole would be a way around the mud.
-  Cover the easy spots of a level with mud, and leave a few dry ones that are traps.
+  hole would be a way around the rough ground.
+  Cover the easy spots of a level with rough ground, and leave some grass that is a trap.
 - `umbrella`, `climber` and `bomber` are traits a dodo keeps while it does something else. `fuse`
   counts down to a `pop`, for a bomber and for the nuke.
 - A level opens with `game.intro`: the camera shows all of it (`view.overview`), and the world

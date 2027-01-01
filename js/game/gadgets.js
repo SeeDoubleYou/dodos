@@ -33,7 +33,7 @@ const level = (world, x, y, half) =>
 const isLoose = ({ terrain }, x, y, half) =>
   !terrain.wasSolid(x, y + 6) || [-half, 0, half].some((o) => terrain.wasSolid(x + o, y - 20));
 
-/** Where a gadget would stand for a pointer position. `ok` is false where it does not fit, sinks in `mud`, or is `loose`. */
+/** Where a gadget would stand for a pointer position. `ok` is false where it does not fit, is `rough` (of that kind), or is `loose`. */
 export function spot(world, tool, x, y) {
   const g = groundBelow(world, x, y - 30, 260);
   if (g === null) return { x, y, ok: false };
@@ -41,9 +41,9 @@ export function spot(world, tool, x, y) {
     gadgets = [...world.ports, ...world.trebs, ...world.tramps],
     crowded = gadgets.some((o) => Math.abs(o.x - x) < 80 && Math.abs(o.y - g) < 60);
   const fits = g < world.sea && level(world, x, g, half) && !crowded,
-    mud = fits && tool === 'port' && world.terrain.isMud(x, g, half),
-    loose = fits && tool === 'port' && !mud && isLoose(world, x, g, half);
-  return { x, y: g, ok: fits && !mud && !loose, mud, loose };
+    rough = fits && tool === 'port' ? world.terrain.roughAt(x, g, half) : undefined,
+    loose = fits && tool === 'port' && !rough && isLoose(world, x, g, half);
+  return { x, y: g, ok: fits && !rough && !loose, rough, loose };
 }
 
 /** Place a gadget. The trebuchet also needs a landing target. */
@@ -52,10 +52,10 @@ export function place(world, tool, x, y, target) {
     waitingPort = world.ports.find((p) => !p.pair),
     available = world.tools[tool] > 0 || (tool === 'port' && waitingPort),
     shot = tool === 'treb' && target ? aim(s.x, s.y, target[0], target[1]) : null;
-  if (s.mud && available) {
+  if (s.rough && available) {
     // Costs nothing but dignity
-    world.sunk.push({ x, y: s.y, exit: !!waitingPort, t: 0 });
-    emit(world, 'sink', x, s.y);
+    world.rejects.push({ x, y: s.y, exit: !!waitingPort, kind: s.rough, t: 0 });
+    emit(world, 'reject', x, s.y, { kind: s.rough });
     return false;
   }
   if (!s.ok || !available || (tool === 'treb' && !shot)) {
@@ -190,7 +190,7 @@ function stepTrebuchet(world, t, dt) {
 
 export function stepGadgets(world, dt) {
   for (const t of world.tramps) t.squash = Math.max(0, t.squash - dt * 3);
-  for (const p of world.sunk) p.t += dt;
+  for (const p of world.rejects) p.t += dt;
   for (const t of world.trebs) stepTrebuchet(world, t, dt);
   for (const d of world.dodos) {
     if (d.state === 'port' && d.timer >= C.PORTAL_TIME) {

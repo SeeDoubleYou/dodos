@@ -57,7 +57,7 @@ export function setState(state) {
 
 export function buildTools(onPick) {
   const { tools } = LEVELS[game.level];
-  $('hud').classList.toggle('many', Object.keys(tools).length > 8);
+  $('hud').classList.toggle('many', Object.keys(tools).length > 7);
   $('tools').replaceChildren(
     ...TOOLS.filter(({ id }) => tools[id]).map((tool) => {
       const b = document.createElement('button'),

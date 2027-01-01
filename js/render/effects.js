@@ -1,11 +1,16 @@
 import { audio } from '../audio.js';
 import { shoutOut, shoutText } from '../ui.js';
-import { COLORS, FLOCK } from './palette.js';
+import { COLORS, FLOCK, ROUGH, THEMES } from './palette.js';
 import { burst } from './particles.js';
 
-const MUD = [COLORS.mud, COLORS.mudTop, COLORS.bubble];
+const LUMPS = {
+  mud: COLORS.bubble,
+  ice: COLORS.white,
+  brambles: COLORS.red,
+  mushrooms: COLORS.cream,
+};
 const SOIL = [COLORS.soil, COLORS.soil2, COLORS.pebble],
-  WATER = [...COLORS.sea, '#d6efe9'],
+  WATER = [...THEMES.day.sea, '#d6efe9'],
   PARTY = ['#f0bd3e', '#e8604c', '#4fae8d', '#8d5fa8', '#f28fa0', '#2f8f9d'];
 const feathers = (id) => {
   const p = FLOCK[id % FLOCK.length];
@@ -37,9 +42,10 @@ const EFFECTS = {
   shrug: ({ x, y }) => shoutOut('shrug', x, y - 100),
   port: ({ x, y }) => burst(x, y - 60, ['#8e5a9b', '#c79bcb'], { n: 12, gravity: -100 }),
   portOut: ({ x, y }) => burst(x, y - 60, ['#2f8f9d', '#a5dcd6'], { n: 12, gravity: -100 }),
-  sink: ({ x, y }) => {
-    shoutOut('sink', x, y - 130);
-    burst(x, y - 8, MUD, { n: 18, speed: 200, up: 220 });
+  reject: ({ x, y, kind }) => {
+    const { top, fringe } = ROUGH[kind];
+    shoutOut(`reject.${kind}`, x, y - 130);
+    burst(x, y - 8, [top, fringe, LUMPS[kind]], { n: 18, speed: 200, up: 220 });
   },
   place: ({ x, y }) => burst(x, y - 8, SOIL, { n: 12, speed: 180 }),
 };

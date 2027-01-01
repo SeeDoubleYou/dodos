@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { BRICK } from '../config.js';
 import { CELL } from '../game/terrain.js';
 import { seeded } from '../utils.js';
-import { COLORS } from './palette.js';
-import { Cutout, S, paper, sx, sy, tint } from './paper.js';
+import { COLORS, ROUGH } from './palette.js';
+import { S, paper, sx, sy, tint } from './paper.js';
+import { RoughView } from './rough.js';
 
 const FRONT = 0.72,
   BACK = -0.72,
@@ -156,10 +157,11 @@ class Geometry {
 const linear = (hex) => new THREE.Color(hex);
 const WALL = {
   grass: linear(COLORS.grassTop),
-  mud: linear(COLORS.mudTop),
   soil: linear(COLORS.soil2),
   steel: linear(COLORS.steel2),
 };
+
+for (const [kind, { top }] of Object.entries(ROUGH)) WALL[kind] = linear(top);
 
 export class TerrainView {
   constructor(world) {
@@ -176,7 +178,8 @@ export class TerrainView {
       for (let c = 0; c < this.terrain.cols - 1; c += CHUNK) this.addChunk(c, r);
     this.addCavity();
     this.addFringe();
-    this.addBubbles();
+    this.rough = new RoughView(world);
+    this.group.add(this.rough.group);
     this.bricks = new THREE.InstancedMesh(
       tint(new THREE.BoxGeometry(BRICK.w * S, BRICK.h * S, 0.8), '#ffffff'),
       paper,
@@ -234,9 +237,7 @@ export class TerrainView {
         const col = t.isSteel(mx, my, 6)
           ? WALL.steel
           : ny > 0.45 && !t.wasSolid(mx, my - 9)
-            ? t.isMud(mx, my)
-              ? WALL.mud
-              : WALL.grass
+            ? WALL[t.roughAt(mx, my) ?? 'grass']
             : WALL.soil;
         for (const [a, z] of [
           [p, FRONT],
@@ -285,13 +286,14 @@ export class TerrainView {
         if (!t.wasSolid(x, y) && t.wasSolid(x, y + 2)) {
           const slope = (surface(t, x + width / 2, y) - surface(t, x - width / 2, y)) / width;
           if (!t.isSteel(x, y + 6, 4) && Math.abs(slope) < 1.4) {
-            const mud = t.isMud(x, y);
+            const rough = t.roughAt(x, y),
+              drips = rough === 'mud' || rough === 'ice';
             this.teeth.push({
               x,
               y: y + 1,
-              h: mud ? 20 + rnd() ** 2 * 44 : 17 + rnd() * 12,
+              h: drips ? 20 + rnd() ** 2 * 44 : 17 + rnd() * 12,
               slope,
-              mud,
+              rough,
             });
           }
         }
@@ -312,45 +314,10 @@ export class TerrainView {
     this.fringe.castShadow = this.fringe.receiveShadow = true;
     this.fringe.frustumCulled = false;
     this.group.add(this.fringe);
-    this.teeth.forEach(({ mud }, i) =>
-      this.fringe.setColorAt(i, color.set(mud ? COLORS.mud : COLORS.grass)),
+    this.teeth.forEach(({ rough }, i) =>
+      this.fringe.setColorAt(i, color.set(rough ? ROUGH[rough].fringe : COLORS.grass)),
     );
     this.placeTeeth(this.teeth.keys());
-  }
-
-  /** Bubbles that swell on the mud and pop, so that nobody takes it for a path. */
-  addBubbles() {
-    const rnd = seeded(47);
-    this.bubbles = [];
-    for (const [a, b, y] of this.terrain.mud)
-      for (let x = a + 26; x < b - 20; x += 38 + rnd() * 46)
-        this.bubbles.push({
-          x,
-          y,
-          z: rnd() < 0.5 ? 0.35 + rnd() * 0.3 : -0.3 - rnd() * 0.3,
-          size: 9 + rnd() * 9,
-          speed: 0.18 + rnd() * 0.22,
-          start: rnd(),
-        });
-    const g = new Cutout(0.3)
-      .oval(0, 0, 1, 1, COLORS.bubble, 0)
-      .oval(-0.35, -0.5, 0.22, 0.22, COLORS.cream, 0.3, 0.1)
-      .geometry();
-    this.bubbleMesh = new THREE.InstancedMesh(g, paper, this.bubbles.length);
-    this.bubbleMesh.castShadow = true;
-    this.bubbleMesh.frustumCulled = false;
-    this.group.add(this.bubbleMesh);
-  }
-  moveBubbles(clock) {
-    const m = new THREE.Matrix4();
-    this.bubbles.forEach((b, i) => {
-      const k = (b.start + clock * b.speed) % 1,
-        swell = this.terrain.solid(b.x, b.y + 8) ? Math.sin(Math.min(1, k / 0.9) * 1.57) : 0,
-        r = k > 0.9 ? 0 : b.size * swell * S;
-      m.makeScale(r, r, b.size * S).setPosition(sx(b.x), sy(b.y) + r * 0.3, b.z);
-      this.bubbleMesh.setMatrixAt(i, m);
-    });
-    this.bubbleMesh.instanceMatrix.needsUpdate = true;
   }
 
   placeTeeth(indexes) {
@@ -384,8 +351,8 @@ export class TerrainView {
   }
 
   update(clock) {
-    this.moveBubbles(clock);
     const changes = this.terrain.changes.splice(0);
+    this.rough.place(clock, changes.length > 0);
     if (changes.length) {
       for (const chunk of this.chunks)
         if (

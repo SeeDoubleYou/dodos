@@ -132,8 +132,14 @@ function useTool(at) {
     if (place(world, 'treb', ...pointer.down, target)) game.tool = null;
     else hint(t('hints.trebGround'), 4);
   } else if (onGround()) {
-    const { mud, loose } = spot(world, tool, ...at),
-      why = mud ? 'portMud' : loose ? 'portLoose' : tool === 'port' ? 'portGround' : 'ground';
+    const { rough, loose } = spot(world, tool, ...at),
+      why = rough
+        ? `rough.${rough}`
+        : loose
+          ? 'portLoose'
+          : tool === 'port'
+            ? 'portGround'
+            : 'ground';
     if (!place(world, tool, ...at)) hint(t(`hints.${why}`), 4);
     else if (tool === 'port' && world.ports.some((p) => !p.pair)) hint(t('hints.portOut'), 5);
     else game.tool = null;

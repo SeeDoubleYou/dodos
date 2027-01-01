@@ -1,4 +1,4 @@
-import { MUD_DEPTH } from '../config.js';
+import { ROUGH_DEPTH } from '../config.js';
 
 /** Diggable ground as a grid of densities. The surface is where the interpolated value crosses 0.5. */
 export const CELL = 10;
@@ -28,14 +28,14 @@ function polygonDepth(points, x, y) {
 const toDensity = (depth) => Math.min(1, Math.max(0, 0.5 + depth / CELL / 2));
 
 export class Terrain {
-  constructor({ w, ground, steel = [], mud = [] }, h) {
+  constructor({ w, ground, steel = [], rough = [] }, h) {
     this.w = w;
     this.h = h;
     this.x0 = -6 * CELL; // a margin, so that ground runs off screen
     this.cols = Math.ceil(w / CELL) + 13;
     this.rows = Math.ceil(h / CELL) + 9;
     this.steel = steel;
-    this.mud = mud;
+    this.rough = rough;
     this.data = new Float32Array(this.cols * this.rows);
     this.changes = []; // carved areas the renderer has not seen yet
     for (let r = 0; r < this.rows; r++)
@@ -55,10 +55,11 @@ export class Terrain {
     );
   }
 
-  isMud(x, y, pad = 0) {
-    return this.mud.some(
-      ([a, b, top]) => x > a - pad && x < b + pad && y > top - 20 && y < top + MUD_DEPTH,
-    );
+  /** The kind of rough ground here, if any. */
+  roughAt(x, y, pad = 0) {
+    return this.rough.find(
+      ([a, b, top]) => x > a - pad && x < b + pad && y > top - 20 && y < top + ROUGH_DEPTH,
+    )?.[3];
   }
 
   sample(x, y, data = this.data) {

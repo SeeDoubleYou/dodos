@@ -131,10 +131,10 @@ test('a dodo that pops in the basket is gone for good', () => {
   assert.equal(world.home + world.lost, world.dodos.length);
 });
 
-test('a teleporter sinks in mud for free, and stands anywhere else', () => {
+test('a teleporter is rejected by rough ground for free, and stands on grass', () => {
   const world = createWorld(LEVELS[5]);
   assert.equal(place(world, 'port', 680, 550), false);
-  assert.equal(world.sunk.length, 1);
+  assert.equal(world.rejects[0].kind, 'mud');
   assert.equal(world.tools.port, 1);
   assert.ok(place(world, 'port', 540, 550));
   assert.equal(place(world, 'port', 1500, 550), false);

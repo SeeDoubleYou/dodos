@@ -46,9 +46,9 @@ export default {
     'They are walking into the sea, and home is the other way. Let one dodo block the path before the edge. Then give Build stairs to one that reaches the other edge.',
     'That drop flattens a dodo. Pick Umbrella and click every single one before it falls.',
     'Too far to walk. Press where the trebuchet should stand, and drag to where they should land. With a finger: tap, drag the target, press Build. Earplugs advised.',
-    'Nobody digs through steel. Place the teleporter’s way in first, then the way out. It sinks in mud, and not every dry spot is a good idea. Somebody can dig a way down afterwards.',
+    'Nobody digs through steel. Place the teleporter’s way in first, then the way out. It only stands on grass, and not every patch of grass is a good idea. Somebody can dig a way down afterwards.',
     'Put a trampoline under the edge. It softens the drop and bounces them up to the next ledge. Then a trebuchet, then a wall. Boing, whoosh, bonk.',
-    'Dig down to dry ground and teleport past the steel. On the island, blockers can hold the flock while one dodo builds stairs across. Click a blocker with Block to let it go.',
+    'Dig down to the grass and teleport past the steel. On the island, blockers can hold the flock while one dodo builds stairs across. Click a blocker with Block to let it go.',
   ],
   levelList: {
     best: '{home} of {count} home',
@@ -108,7 +108,7 @@ export default {
     float: { name: 'Umbrella', text: 'Makes any fall safe for the dodo that holds it.' },
     port: {
       name: 'Teleporter pair',
-      text: 'Place the way in, then the way out. It needs real ground, not mud, tunnels or stairs, and it wears out.',
+      text: 'Place the way in, then the way out. It only stands on grass, and it wears out.',
     },
     treb: {
       name: 'Trebuchet',
@@ -144,7 +144,12 @@ export default {
   hints: {
     trebAim: 'Drag the target to where they should land. Then press Build.',
     trebGround: 'A trebuchet needs flat, free ground.',
-    portMud: 'Glug. Mud does not hold a teleporter.',
+    rough: {
+      mud: 'Glug. Mud does not hold a teleporter.',
+      ice: 'Whoops. A teleporter slides right off the ice.',
+      brambles: 'Ouch. Brambles are no place for a teleporter.',
+      mushrooms: 'Boing. A teleporter bounces off mushrooms.',
+    },
     portLoose: 'Crumble. A teleporter needs real ground, not a tunnel or stairs.',
     portGround: 'A teleporter needs flat, free ground.',
     ground: 'That needs flat, free ground.',
@@ -189,7 +194,12 @@ export default {
       'I REGRET THIS!',
     ],
     splat: ['SPLAT!', 'FLOP!', 'OOF!', 'PANCAKE!'],
-    sink: ['BLORP!', 'GLOOP!', 'SQUELCH!'],
+    reject: {
+      mud: ['BLORP!', 'GLOOP!', 'SQUELCH!'],
+      ice: ['WHEEE!', 'SWOOSH!', 'SLIP!'],
+      brambles: ['PFFFT!', 'PRICK!', 'OUCH!'],
+      mushrooms: ['BOING!', 'SPROING!', 'POMF!'],
+    },
     drown: ['BLUB!', 'PLOP!', 'GLUG!'],
     pop: ['POP!', 'POOF!', 'KABLAM!', 'BYE!'],
     bounce: ['BOING!'],

@@ -12,6 +12,7 @@ goes extinct again.
 ## Features
 
 - Twenty-four handmade levels in a world of cut paper: eight lessons, and sixteen where you are on your own
+- Desert, forest and snow, by day, at sunset and at night, with a moon that sleeps through all of it
 - Ground you can dig and bash through, in any direction the dodos happen to face
 - A code for every level you reach, to continue on another device
 - Eight breeds of paper dodo in six loud plumages, none of them bright
@@ -20,19 +21,19 @@ goes extinct again.
 
 ## Tools
 
-| Key | Tool            | What it does                                                                                      |
-| --- | --------------- | ------------------------------------------------------------------------------------------------- |
-| 1   | Dig down        | Digs a shaft until there is air below                                                             |
-| 2   | Bash sideways   | Goes through a wall, head first                                                                   |
-| 3   | Build stairs    | Lays twelve steps upward                                                                          |
-| 4   | Block           | Turns everybody around. Click the blocker again to release it                                     |
-| 5   | Umbrella        | Makes any fall safe                                                                               |
-| 6   | Teleporter pair | Stands on any flat ground except mud, tunnels and stairs. Wears out after a number of dodos       |
-| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. On touch: tap, drag the target, Build |
-| 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher  |
-| 9   | Climb walls     | Goes up any wall, steel too. An overhang sends the dodo back down                                 |
-| 0   | Go boom         | Three seconds later the dodo and the ground around it are gone                                    |
-| -   | Dig diagonally  | Digs a slope that the others can walk both ways                                                   |
+| Key | Tool            | What it does                                                                                         |
+| --- | --------------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | Dig down        | Digs a shaft until there is air below                                                                |
+| 2   | Bash sideways   | Goes through a wall, head first                                                                      |
+| 3   | Build stairs    | Lays twelve steps upward                                                                             |
+| 4   | Block           | Turns everybody around. Click the blocker again to release it                                        |
+| 5   | Umbrella        | Makes any fall safe                                                                                  |
+| 6   | Teleporter pair | Stands only on flat grass, not on mud, ice, brambles or mushrooms. Wears out after a number of dodos |
+| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. On touch: tap, drag the target, Build    |
+| 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher     |
+| 9   | Climb walls     | Goes up any wall, steel too. An overhang sends the dodo back down                                    |
+| 0   | Go boom         | Three seconds later the dodo and the ground around it are gone                                       |
+| -   | Dig diagonally  | Digs a slope that the others can walk both ways                                                      |
 
 Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. The sea cannot be swum.
 

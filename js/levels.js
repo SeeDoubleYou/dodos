@@ -1,7 +1,8 @@
 /**
  * Levels, in the order of their names in lang/. Ground is a list of polygons, `steel` a list of [x, y, w, h] boxes nobody can dig.
  * `code` lets players start there on another device, so never change one that is live.
- * `mud` are [x0, x1, y] stretches of the surface where a teleporter sinks. Unlisted tools are unavailable.
+ * `theme` is the background, see THEMES in render/palette.js.
+ * `rough` are [x0, x1, y, kind] stretches of the surface where no teleporter stands: mud, ice, brambles or mushrooms. Unlisted tools are unavailable.
  */
 const box = (x0, y0, x1, y1) => [
   [x0, y0],
@@ -41,6 +42,7 @@ const PIT_STEEL = [-60, 640, 612, 260];
 export const LEVELS = [
   {
     w: 1700,
+    theme: 'day',
     start: [200, 330],
     home: [1420, 510],
     // Closed on all sides, and a single dig: whatever the player does, everybody gets home
@@ -59,6 +61,7 @@ export const LEVELS = [
   {
     code: 'WADDLE',
     w: 1900,
+    theme: 'meadow',
     start: [430, 540],
     home: [1640, 540],
     ground: [
@@ -82,6 +85,7 @@ export const LEVELS = [
   {
     code: 'BONKERS',
     w: 1500,
+    theme: 'sunset',
     start: [760, 500],
     home: [150, 400],
     // Nothing but sea to the right, so somebody has to turn them around
@@ -94,6 +98,7 @@ export const LEVELS = [
   {
     code: 'WOBBLE',
     w: 1700,
+    theme: 'day',
     start: [200, 200],
     home: [1420, 560],
     ground: [island(44, 720, 200, 110), coast(560, 1760, 560)],
@@ -105,6 +110,7 @@ export const LEVELS = [
   {
     code: 'FLAPJACK',
     w: 1900,
+    theme: 'night',
     start: [180, 600],
     home: [1700, 420],
     ground: [coast(44, 640, 600), island(860, 1040, 610, 90), coast(1290, 1960, 420)],
@@ -116,6 +122,7 @@ export const LEVELS = [
   {
     code: 'SKRAAWK',
     w: 2200,
+    theme: 'meadow',
     start: [260, 560],
     home: [1980, 560],
     ground: [
@@ -128,9 +135,10 @@ export const LEVELS = [
       island(985, 1135, 190, 60), // dry, but a deadly drop
     ],
     steel: [[760, 180, 140, 400]],
-    mud: [
-      [610, 760, 560],
-      [900, 2260, 560],
+    rough: [
+      [610, 760, 560, 'mud'],
+      [900, 1560, 560, 'brambles'],
+      [1560, 2260, 560, 'mud'],
     ],
     portUses: 18,
     tools: { port: 1, dig: 2, bash: 1 },
@@ -141,6 +149,7 @@ export const LEVELS = [
   {
     code: 'PUDDING',
     w: 2500,
+    theme: 'snow',
     start: [180, 260],
     home: [2360, 360],
     ground: [
@@ -158,6 +167,7 @@ export const LEVELS = [
   {
     code: 'FEATHERS',
     w: 2800,
+    theme: 'dusk',
     start: [200, 280],
     home: [2620, 340],
     ground: [
@@ -170,12 +180,12 @@ export const LEVELS = [
       island(2260, 2420, 130, 60), // dry, but a deadly drop
     ],
     steel: [[900, 140, 60, 340]],
-    mud: [
-      [48, 900, 280],
-      [48, 330, 460],
-      [620, 900, 460],
-      [1660, 1900, 450],
-      [2110, 2860, 340],
+    rough: [
+      [48, 900, 280, 'brambles'],
+      [48, 330, 460, 'mushrooms'],
+      [620, 900, 460, 'mushrooms'],
+      [1660, 1900, 450, 'ice'],
+      [2110, 2860, 340, 'ice'],
     ],
     portUses: 24,
     tools: { dig: 2, bash: 1, build: 3, block: 2, float: 2, port: 1 },
@@ -187,6 +197,7 @@ export const LEVELS = [
   {
     code: 'PANCAKE',
     w: 2500,
+    theme: 'meadow',
     start: [180, 200],
     home: [2240, 680],
     ground: [
@@ -213,6 +224,7 @@ export const LEVELS = [
     // Home is the other way: dig a pit, and bash out of it once somebody faces left
     code: 'WHOOPS',
     w: 2420,
+    theme: 'night',
     start: [1900, 240],
     home: [130, 360],
     ground: [
@@ -234,6 +246,7 @@ export const LEVELS = [
     // The second hole has to be left of the first, or they come out walking into the sea
     code: 'KERPLUNK',
     w: 2400,
+    theme: 'day',
     start: [880, 200],
     home: [180, 470],
     ground: [
@@ -255,6 +268,7 @@ export const LEVELS = [
   {
     code: 'SHOVEL',
     w: 3900,
+    theme: 'snow',
     start: [180, 260],
     home: [3600, 480],
     ground: [
@@ -272,12 +286,12 @@ export const LEVELS = [
       [2620, 60, 100, 840],
       [3240, 60, 60, 300],
     ],
-    mud: [
-      [-60, 540, 260],
-      [1180, 1420, 420],
-      [2460, 2620, 300],
-      [3040, 3240, 300],
-      [2720, 3960, 480],
+    rough: [
+      [-60, 540, 260, 'brambles'],
+      [1180, 1420, 420, 'ice'],
+      [2460, 2620, 300, 'mud'],
+      [3040, 3240, 300, 'mud'],
+      [2720, 3960, 480, 'mushrooms'],
     ],
     portUses: 20,
     tools: { treb: 2, port: 1, dig: 1, block: 1 },
@@ -289,6 +303,7 @@ export const LEVELS = [
     // Steel at the foot of the mountain, and too deep a drop behind it
     code: 'MAYDAY',
     w: 2900,
+    theme: 'sunset',
     start: [240, 560],
     home: [2680, 400],
     ground: [
@@ -317,6 +332,7 @@ export const LEVELS = [
     // Whoever walks into a teleporter to the left comes out walking to the left
     code: 'NOGGIN',
     w: 4100,
+    theme: 'night',
     start: [680, 500],
     home: [2400, 400],
     ground: [
@@ -326,11 +342,11 @@ export const LEVELS = [
       coast(3100, 4000, 500),
       box(3420, 250, 3490, 510),
     ],
-    mud: [
-      [48, 400, 500],
-      [560, 1180, 500],
-      [2300, 2640, 400],
-      [3100, 3700, 500],
+    rough: [
+      [48, 400, 500, 'mushrooms'],
+      [560, 1180, 500, 'brambles'],
+      [2300, 2640, 400, 'ice'],
+      [3100, 3700, 500, 'ice'],
     ],
     portUses: 20,
     tools: { port: 1, block: 1, bash: 1, treb: 1 },
@@ -342,6 +358,7 @@ export const LEVELS = [
     // A single pair of teleporters is worn out halfway
     code: 'GLUGGLUG',
     w: 3700,
+    theme: 'dusk',
     start: [240, 560],
     home: [3400, 580],
     ground: [
@@ -360,12 +377,12 @@ export const LEVELS = [
       [860, 180, 100, 400],
       [2980, 100, 80, 360],
     ],
-    mud: [
-      [600, 860, 560],
-      [1460, 1580, 330],
-      [1560, 2040, 500],
-      [2500, 2980, 400],
-      [2500, 3760, 580],
+    rough: [
+      [600, 860, 560, 'mud'],
+      [1460, 1580, 330, 'ice'],
+      [1560, 2040, 500, 'ice'],
+      [2500, 2980, 400, 'mushrooms'],
+      [2500, 3760, 580, 'brambles'],
     ],
     portUses: 10,
     tools: { port: 2, bash: 1, treb: 1, dig: 1, block: 1 },
@@ -377,6 +394,7 @@ export const LEVELS = [
     // All the way to the right, and then back underneath
     code: 'GERONIMO',
     w: 3300,
+    theme: 'day',
     start: [1760, 200],
     home: [200, 420],
     ground: [
@@ -397,6 +415,7 @@ export const LEVELS = [
     // One scout floats down, turns at the wall and builds the others a landing
     code: 'BAMBOOZLE',
     w: 3200,
+    theme: 'snow',
     start: [200, 220],
     home: [2950, 530],
     ground: [
@@ -411,11 +430,12 @@ export const LEVELS = [
       box(2440, 210, 2500, 360),
     ],
     steel: [[1700, 100, 100, 450]],
-    mud: [
-      [48, 640, 220],
-      [640, 1120, 530],
-      [1480, 1700, 530],
-      [1800, 3260, 530],
+    rough: [
+      [48, 640, 220, 'ice'],
+      [640, 1120, 530, 'mud'],
+      [1480, 1700, 530, 'brambles'],
+      [1800, 2500, 530, 'mushrooms'],
+      [2500, 3260, 530, 'mud'],
     ],
     portUses: 22,
     tools: { float: 1, block: 1, build: 1, bash: 2, port: 1 },
@@ -427,6 +447,7 @@ export const LEVELS = [
     // Every tool there is
     code: 'DODOCALYPSE',
     w: 5000,
+    theme: 'night',
     start: [200, 220],
     home: [4700, 520],
     ground: [
@@ -456,14 +477,16 @@ export const LEVELS = [
       [3560, 60, 100, 840],
       [4180, 100, 60, 300],
     ],
-    mud: [
-      [48, 640, 220],
-      [640, 1640, 530],
-      [2020, 2140, 610],
-      [2140, 2560, 450],
-      [3420, 3560, 380],
-      [3980, 4180, 340],
-      [3660, 5060, 520],
+    rough: [
+      [48, 640, 220, 'brambles'],
+      [640, 1120, 530, 'mud'],
+      [1120, 1640, 530, 'mushrooms'],
+      [2020, 2140, 610, 'mud'],
+      [2140, 2560, 450, 'ice'],
+      [3420, 3560, 380, 'ice'],
+      [3980, 4180, 340, 'brambles'],
+      [3660, 4240, 520, 'mud'],
+      [4240, 5060, 520, 'brambles'],
     ],
     portUses: 24,
     tools: { dig: 1, bash: 2, build: 2, block: 1, float: 1, port: 1, treb: 1, tramp: 1 },
@@ -475,6 +498,7 @@ export const LEVELS = [
     // Everything is too high for a shaft, and just right for a slope
     code: 'DOWNHILL',
     w: 3800,
+    theme: 'sunset',
     start: [180, 200],
     home: [3560, 420],
     ground: [
@@ -492,12 +516,13 @@ export const LEVELS = [
       [1500, 100, 100, 450],
       [120, 330, 400, 60],
     ],
-    mud: [
-      [-60, 900, 200],
-      [900, 1160, 530],
-      [1400, 1500, 530],
-      [1600, 2720, 530],
-      [3150, 3860, 420],
+    rough: [
+      [-60, 900, 200, 'ice'],
+      [900, 1160, 530, 'ice'],
+      [1400, 1500, 530, 'brambles'],
+      [1600, 2200, 530, 'mushrooms'],
+      [2200, 2720, 530, 'brambles'],
+      [3150, 3860, 420, 'ice'],
     ],
     portUses: 20,
     tools: { mine: 3, port: 1, treb: 1, block: 1 },
@@ -509,6 +534,7 @@ export const LEVELS = [
     // Out of the pit goes one climber, who turns at the overhang and mines a way in for the others
     code: 'BELLYFLOP',
     w: 2700,
+    theme: 'meadow',
     start: [300, 600],
     home: [2480, 380],
     ground: [
@@ -528,6 +554,7 @@ export const LEVELS = [
     // A blocker stays where it is, which helps with the timing of a bomb
     code: 'KABLOOEY',
     w: 2900,
+    theme: 'snow',
     start: [180, 250],
     home: [2680, 380],
     ground: [
@@ -550,6 +577,7 @@ export const LEVELS = [
     // Everybody climbs, once somebody has blown up the overhang
     code: 'UPANDOVER',
     w: 2300,
+    theme: 'dusk',
     start: [200, 560],
     home: [2060, 560],
     ground: [
@@ -574,6 +602,7 @@ export const LEVELS = [
   {
     code: 'HOUDINI',
     w: 3500,
+    theme: 'day',
     start: [300, 600],
     home: [3240, 440],
     ground: [
@@ -596,6 +625,7 @@ export const LEVELS = [
   {
     code: 'KITCHENSINK',
     w: 5700,
+    theme: 'night',
     start: [300, 600],
     home: [5400, 690],
     ground: [
@@ -616,14 +646,15 @@ export const LEVELS = [
       coast(4600, 5760, 690),
     ],
     steel: [PIT_STEEL, [3700, 100, 100, 450], [4960, 300, 40, 252]],
-    mud: [
-      [100, 560, 600],
-      [560, 1560, 330],
-      [2050, 2640, 220],
-      [2640, 3120, 530],
-      [3480, 3700, 530],
-      [3800, 5000, 530],
-      [4600, 5760, 690],
+    rough: [
+      [100, 560, 600, 'mud'],
+      [560, 1560, 330, 'brambles'],
+      [2050, 2640, 220, 'ice'],
+      [2640, 3120, 530, 'mushrooms'],
+      [3480, 3700, 530, 'mushrooms'],
+      [3800, 4600, 530, 'mud'],
+      [4600, 5000, 530, 'ice'],
+      [4600, 5760, 690, 'brambles'],
     ],
     portUses: 24,
     tools: {

@@ -46,9 +46,9 @@ export default {
     'Ze lopen de zee in, en thuis is de andere kant op. Laat één dodo blokkeren voor de rand. Geef daarna Trap bouwen aan een dodo die bij de andere rand komt.',
     'Van die val wordt een dodo plat. Kies Paraplu en klik ze allemaal aan voor ze vallen.',
     'Te ver om te lopen. Druk waar de katapult moet staan en sleep naar waar ze moeten landen. Met je vinger: tik, sleep het doelwit, druk op Bouwen. Oordoppen aanbevolen.',
-    'Door staal graaft niemand. Plaats eerst de ingang van de teleporter, dan de uitgang. In modder zakt hij weg, en niet elke droge plek is een goed idee. Daarna kan iemand een weg naar beneden graven.',
+    'Door staal graaft niemand. Plaats eerst de ingang van de teleporter, dan de uitgang. Hij staat alleen op gras, en niet elk stukje gras is een goed idee. Daarna kan iemand een weg naar beneden graven.',
     'Zet een trampoline onder de rand. Die breekt de val en stuitert ze omhoog naar de volgende richel. Dan een katapult, dan een muur. Boing, woesj, bonk.',
-    'Graaf naar droge grond en teleporteer langs het staal. Op het eiland kunnen blokkeerders de rest tegenhouden terwijl één dodo een trap naar de overkant bouwt. Klik met Blokkeren op een blokkeerder om hem los te laten.',
+    'Graaf naar het gras en teleporteer langs het staal. Op het eiland kunnen blokkeerders de rest tegenhouden terwijl één dodo een trap naar de overkant bouwt. Klik met Blokkeren op een blokkeerder om hem los te laten.',
   ],
   levelList: {
     best: '{home} van {count} thuis',
@@ -111,7 +111,7 @@ export default {
     float: { name: 'Paraplu', text: 'Maakt elke val veilig voor de dodo die hem vasthoudt.' },
     port: {
       name: 'Teleporters',
-      text: 'Plaats eerst de ingang, dan de uitgang. Wil echte grond, geen modder, tunnel of trap, en raakt op.',
+      text: 'Plaats eerst de ingang, dan de uitgang. Staat alleen op gras, en raakt op.',
     },
     treb: {
       name: 'Katapult',
@@ -147,7 +147,12 @@ export default {
   hints: {
     trebAim: 'Sleep het doelwit naar waar ze moeten landen. Druk dan op Bouwen.',
     trebGround: 'Een katapult heeft vlakke, vrije grond nodig.',
-    portMud: 'Gloek. Modder houdt geen teleporter.',
+    rough: {
+      mud: 'Gloek. Modder houdt geen teleporter.',
+      ice: 'Oeps. Een teleporter glijdt zo van het ijs.',
+      brambles: 'Au. Tussen de bramen staat geen teleporter.',
+      mushrooms: 'Boing. Een teleporter stuitert van paddenstoelen af.',
+    },
     portLoose: 'Kruimel. Een teleporter wil echte grond, geen tunnel of trap.',
     portGround: 'Een teleporter heeft vlakke, vrije grond nodig.',
     ground: 'Dat heeft vlakke, vrije grond nodig.',
@@ -193,7 +198,12 @@ export default {
       'IK HEB SPIJT!',
     ],
     splat: ['SPLET!', 'FLATS!', 'OEF!', 'PANNENKOEK!'],
-    sink: ['BLORP!', 'SLURP!', 'FLOEP!'],
+    reject: {
+      mud: ['BLORP!', 'SLURP!', 'FLOEP!'],
+      ice: ['ZWIEP!', 'ROETSJ!', 'GLIJ!'],
+      brambles: ['PFFFT!', 'PRIK!', 'AUW!'],
+      mushrooms: ['BOING!', 'STUITER!', 'POEF!'],
+    },
     drown: ['BLUB!', 'PLONS!', 'GLOEK!'],
     pop: ['POEF!', 'PLOF!', 'KABOEM!', 'DOEI!'],
     bounce: ['BOING!'],

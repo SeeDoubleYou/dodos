@@ -34,8 +34,8 @@ export const TREBUCHET = {
 };
 export const NUKE = { fuse: 1.6, apart: 0.12, crater: 40 };
 export const PORTAL_TIME = 0.35;
-export const MUD_DEPTH = 60;
-export const SINK_TIME = 1.3; // how long a teleporter takes to disappear in the mud
+export const ROUGH_DEPTH = 60; // how deep below the surface rough ground still counts
+export const REJECT_TIME = 1.3; // how long rough ground takes to get rid of a teleporter
 export const RELEASE_EVERY = 1.5;
 
 export const TARGET = 42; // radius of the disc that marks where they land

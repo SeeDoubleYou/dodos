@@ -132,7 +132,7 @@ export const audio = {
   },
 
   /** Sounds for the events of the game rules. */
-  play({ type, step = 0, tool, id }) {
+  play({ type, step = 0, tool, id, kind }) {
     if (!this.ctx) return;
     const f = pick([1, 1.12, 1.25]);
     const sounds = {
@@ -195,14 +195,31 @@ export const audio = {
       portOut: () => this.tone(1400, 0.3, { to: 320, vol: 0.13 }),
       creak: () => this.tone(95, 0.4, { type: 'sawtooth', to: 150, vol: 0.09 }),
       bonk: () => this.tone(230, 0.12, { type: 'square', to: 120, vol: 0.14 }),
-      sink: () =>
-        [0, 0.16, 0.34, 0.6].forEach((d, i) =>
-          this.tone(300 - i * 55, 0.14, {
-            to: 130 - i * 18,
-            vol: 0.2,
-            at: this.ctx.currentTime + d,
-          }),
-        ),
+      reject: () =>
+        ({
+          mud: () =>
+            [0, 0.16, 0.34, 0.6].forEach((d, i) =>
+              this.tone(300 - i * 55, 0.14, {
+                to: 130 - i * 18,
+                vol: 0.2,
+                at: this.ctx.currentTime + d,
+              }),
+            ),
+          ice: () => this.tone(1250, 0.55, { to: 260, vol: 0.14 }),
+          brambles: () => {
+            this.noise(0.08, { vol: 0.35, cut: 2600 });
+            this.tone(520, 0.6, { type: 'sawtooth', to: 110, vol: 0.06 });
+          },
+          mushrooms: () =>
+            [0, 0.3, 0.58].forEach((d, i) =>
+              this.tone(170 + i * 60, 0.2, {
+                type: 'triangle',
+                to: 420 + i * 90,
+                vol: 0.25 - i * 0.05,
+                at: this.ctx.currentTime + d,
+              }),
+            ),
+        })[kind](),
       tick: () => this.tone(880, 0.07, { type: 'square', vol: 0.1 }),
       nope: () => this.tone(170, 0.16, { type: 'square', to: 140, vol: 0.1 }),
       won: () =>
