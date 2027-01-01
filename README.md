@@ -16,6 +16,7 @@ goes extinct again.
 - A code for every level you reach, to continue on another device
 - Eight breeds of paper dodo in six loud plumages, none of them bright
 - Dodos that talk, with a vocabulary of seven words
+- English and Dutch. The browser picks, and the title screen and pause menu can switch
 
 ## Tools
 
@@ -39,7 +40,7 @@ Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. 
 | Click a dodo on the title screen                         | It has opinions about that                                |
 | Click                                                    | Give the chosen tool to a dodo, or place it               |
 | Arrow keys, A and D, mouse wheel, or drag the background | Look around                                               |
-| P or Escape                                              | Pause                                                     |
+| P or Escape                                              | Pause menu, with a description of every tool              |
 | F                                                        | Three times faster                                        |
 | X, twice                                                 | Nuke everybody who is left, for when only blockers remain |
 | R                                                        | Restart the level                                         |

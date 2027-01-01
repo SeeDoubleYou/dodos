@@ -1,5 +1,5 @@
 /**
- * Levels. Ground is a list of polygons, `steel` a list of [x, y, w, h] boxes nobody can dig.
+ * Levels, in the order of their names in lang/. Ground is a list of polygons, `steel` a list of [x, y, w, h] boxes nobody can dig.
  * `code` lets players start there on another device, so never change one that is live.
  * `zones` are [x0, x1, y] stretches where a teleporter may stand. Unlisted tools are unavailable.
  */
@@ -36,8 +36,6 @@ const coast = (x0, x1, y) => [
 
 export const LEVELS = [
   {
-    name: 'Down to Earth',
-    hint: 'Pick Dig down, then click a dodo. Everybody will happily follow into the hole.',
     w: 1700,
     start: [200, 330],
     home: [1420, 510],
@@ -55,9 +53,7 @@ export const LEVELS = [
     time: 150,
   },
   {
-    name: 'Headfirst',
     code: 'WADDLE',
-    hint: 'Bash through the hill. A blocker keeps the confused ones out of the sea.',
     w: 1900,
     start: [430, 540],
     home: [1640, 540],
@@ -79,9 +75,7 @@ export const LEVELS = [
     time: 180,
   },
   {
-    name: 'Stairs to Somewhere',
     code: 'BONKERS',
-    hint: 'Hold the crowd with a blocker while a builder works. Click the blocker to let them go.',
     w: 2100,
     start: [230, 590],
     home: [1900, 370],
@@ -92,9 +86,7 @@ export const LEVELS = [
     time: 200,
   },
   {
-    name: 'Boing',
     code: 'WOBBLE',
-    hint: 'A trampoline softens a deadly drop and throws dodos up again. Only useful if the next ledge is higher.',
     w: 1800,
     start: [200, 240],
     home: [1560, 480],
@@ -105,9 +97,7 @@ export const LEVELS = [
     time: 160,
   },
   {
-    name: 'Flight School',
     code: 'FLAPJACK',
-    hint: 'Press where the trebuchet stands, drag to where the dodos should land, let go. Earplugs advised.',
     w: 1900,
     start: [180, 600],
     home: [1700, 420],
@@ -118,9 +108,7 @@ export const LEVELS = [
     time: 160,
   },
   {
-    name: 'Here Today, There Tomorrow',
     code: 'SKRAAWK',
-    hint: 'Teleporters only work inside the dashed areas. Place the way in first, then the way out.',
     w: 2200,
     start: [260, 560],
     home: [1980, 560],
@@ -144,9 +132,7 @@ export const LEVELS = [
     time: 200,
   },
   {
-    name: 'The Flying Circus',
     code: 'PUDDING',
-    hint: 'Boing, whoosh, bonk. In that order.',
     w: 2500,
     start: [180, 260],
     home: [2360, 360],
@@ -163,9 +149,7 @@ export const LEVELS = [
     time: 200,
   },
   {
-    name: 'Extinction Is Optional',
     code: 'FEATHERS',
-    hint: 'Everything the flock has learned, which is not a lot.',
     w: 2800,
     start: [200, 280],
     home: [2620, 340],

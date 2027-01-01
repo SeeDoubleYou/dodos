@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { assign } from '../js/game/dodo.js';
 import { place } from '../js/game/gadgets.js';
 import { createWorld, outcome, stepWorld } from '../js/game/world.js';
+import en from '../js/lang/en.js';
 import { LEVELS } from '../js/levels.js';
 import { SOLUTIONS } from './solutions.js';
 
@@ -28,12 +29,12 @@ export function play(level, steps = []) {
 }
 
 LEVELS.forEach((level, i) => {
-  test(`level ${i + 1} "${level.name}" can be finished`, () => {
+  test(`level ${i + 1} "${en.levels[i]}" can be finished`, () => {
     const { world, todo } = play(level, SOLUTIONS[i]);
     assert.equal(todo.length, 0, `${todo.length} solution steps never happened`);
     assert.ok(world.home >= level.need, `${world.home} of ${level.need} home, ${world.lost} lost`);
   });
-  test(`level ${i + 1} "${level.name}" is not won by doing nothing`, () => {
+  test(`level ${i + 1} "${en.levels[i]}" is not won by doing nothing`, () => {
     assert.equal(outcome(play(level).world), 'lost');
   });
 });

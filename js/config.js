@@ -27,14 +27,14 @@ export const NUKE = { fuse: 1.6, apart: 0.12, crater: 40 };
 export const PORTAL_TIME = 0.35;
 export const RELEASE_EVERY = 1.5;
 
-/** Toolbar order. `on` says whether the tool is given to a dodo or placed on the ground. */
+/** Toolbar order. Names and descriptions are in lang/. `on` says whether the tool is given to a dodo or placed on the ground. */
 export const TOOLS = [
-  { id: 'dig', name: 'Dig down', on: 'dodo' },
-  { id: 'bash', name: 'Bash sideways', on: 'dodo' },
-  { id: 'build', name: 'Build stairs', on: 'dodo' },
-  { id: 'block', name: 'Block', on: 'dodo' },
-  { id: 'float', name: 'Umbrella', on: 'dodo' },
-  { id: 'port', name: 'Teleporter pair', on: 'ground' },
-  { id: 'treb', name: 'Trebuchet', on: 'ground' },
-  { id: 'tramp', name: 'Trampoline', on: 'ground' },
+  { id: 'dig', on: 'dodo' },
+  { id: 'bash', on: 'dodo' },
+  { id: 'build', on: 'dodo' },
+  { id: 'block', on: 'dodo' },
+  { id: 'float', on: 'dodo' },
+  { id: 'port', on: 'ground' },
+  { id: 'treb', on: 'ground' },
+  { id: 'tramp', on: 'ground' },
 ];

@@ -1,5 +1,6 @@
 import { TOOLS } from './config.js';
 import { game } from './game/state.js';
+import { t } from './i18n.js';
 import { ICONS } from './icons.js';
 import { LEVELS } from './levels.js';
 import { toScreen } from './render/stage.js';
@@ -17,7 +18,7 @@ const CARD_COLORS = [
 ];
 
 /** Big paper letters at a place in the level. */
-export function shout(text, x, y) {
+function shout(text, x, y) {
   const [left, top] = toScreen(x, y),
     s = document.createElement('span');
   s.textContent = text;
@@ -27,16 +28,8 @@ export function shout(text, x, y) {
   $('shouts').append(s);
   setTimeout(() => s.remove(), 1100);
 }
-export const SCREAMS = [
-  'SKRAAAWK!',
-  'BWAAAK!',
-  'WAAAAH!',
-  'NOT AGAIN!',
-  'MUMMYYY!',
-  'KRAAA!',
-  'I REGRET THIS!',
-];
-export const scream = (x, y) => shout(pick(SCREAMS), x, y);
+/** A random shout of a kind from `shouts` in lang/. */
+export const shoutOut = (kind, x, y) => shout(pick(t(`shouts.${kind}`)), x, y);
 
 let hintTimer;
 export function hint(text, seconds = 8) {
@@ -55,18 +48,20 @@ export function setState(state) {
   $('levelScreen').hidden = state !== 'levels';
   $('hud').hidden = inMenu();
   $('panel').hidden = state !== 'paused' && state !== 'done';
+  $('toolHelp').hidden = true;
+  $('languages').hidden = state !== 'title' && state !== 'paused';
 }
 
 export function buildTools(onPick) {
   const { tools } = LEVELS[game.level];
   $('tools').replaceChildren(
-    ...TOOLS.filter((t) => tools[t.id]).map((t) => {
+    ...TOOLS.filter(({ id }) => tools[id]).map((tool) => {
       const b = document.createElement('button'),
-        key = TOOLS.indexOf(t) + 1;
-      b.dataset.tool = t.id;
-      b.title = `${t.name} (${key})`;
-      b.innerHTML = `${ICONS[t.id]}<kbd>${key}</kbd><span></span>`;
-      b.addEventListener('click', () => onPick(t.id));
+        key = TOOLS.indexOf(tool) + 1;
+      b.dataset.tool = tool.id;
+      b.title = `${t(`tools.${tool.id}.name`)} (${key})`;
+      b.innerHTML = `${ICONS[tool.id]}<kbd>${key}</kbd><span></span>`;
+      b.addEventListener('click', () => onPick(tool.id));
       return b;
     }),
   );
@@ -81,11 +76,11 @@ export function buildLevels(unlocked, best, onPick) {
       b.style.setProperty('--c', CARD_COLORS[i % CARD_COLORS.length]);
       b.innerHTML = '<b></b><span></span><small></small>';
       b.children[0].textContent = i + 1;
-      b.children[1].textContent = l.name;
+      b.children[1].textContent = t('levels')[i];
       b.children[2].textContent = saved
-        ? `${saved} of ${l.count} home`
+        ? t('levelList.best', { home: saved, count: l.count })
         : i > unlocked
-          ? 'Locked'
+          ? t('levelList.locked')
           : '';
       b.addEventListener('click', () => onPick(i));
       return b;
@@ -93,12 +88,16 @@ export function buildLevels(unlocked, best, onPick) {
   );
 }
 
+export const levelTitle = (i) => t('level', { n: i + 1, name: t('levels')[i] });
+
 /** The title menu. Continue and the level list appear once there is progress. */
 export function buildMenu(unlocked) {
   $('continue').hidden = $('openLevels').hidden = !unlocked;
-  $('continue').lastElementChild.textContent = `Level ${unlocked + 1}: ${LEVELS[unlocked].name}`;
-  $('ownCode').textContent =
-    `Your code is ${LEVELS[unlocked].code}. It brings you to level ${unlocked + 1} on any device.`;
+  $('continue').lastElementChild.textContent = levelTitle(unlocked);
+  $('ownCode').textContent = t('levelList.ownCode', {
+    code: LEVELS[unlocked].code,
+    n: unlocked + 1,
+  });
   showCodeForm(false);
 }
 export function showCodeForm(open) {
@@ -109,15 +108,56 @@ export function showCodeForm(open) {
 }
 export const codeNote = (text) => ($('codeNote').textContent = text);
 
+/** The panel of the pause menu and the end of a level. They share only the large button. */
 export function showPanel({ title, text, main, retry = true, code = '' }) {
+  const paused = game.state === 'paused';
+  $('panel').classList.toggle('paused', paused);
   $('panelCode').hidden = !code;
   $('panelCode').lastElementChild.textContent = code;
-  $('keys').hidden = game.state !== 'paused';
+  $('panelTools').hidden = $('panelQuit').hidden = !paused;
+  $('panelMenu').hidden = paused;
   $('panelTitle').textContent = title;
   $('panelText').textContent = text;
   $('panelMain').textContent = main;
-  $('panelRetry').hidden = !retry;
+  $('panelRetry').hidden = paused || !retry;
   $('panelMain').focus({ preventScroll: true });
+}
+
+const KEY_HELP = [
+  ['1-8', 'tool'],
+  ['← →', 'look'],
+  ['P', 'pause'],
+  ['F', 'fast'],
+  ['X X', 'nuke'],
+  ['R', 'restart'],
+  ['M', 'mute'],
+  ['N', 'music'],
+];
+/** What every tool and key does, on top of the pause menu. */
+export function showToolHelp(open) {
+  $('panel').hidden = $('languages').hidden = open;
+  $('toolHelp').hidden = !open;
+  if (!open) return $('panelTools').focus({ preventScroll: true });
+  $('toolList').replaceChildren(
+    ...TOOLS.map(({ id }, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `${ICONS[id]}<div><b></b> <kbd>${i + 1}</kbd><p></p></div>`;
+      li.querySelector('b').textContent = t(`tools.${id}.name`);
+      li.querySelector('p').textContent = t(`tools.${id}.text`);
+      return li;
+    }),
+  );
+  $('keys').replaceChildren(
+    ...KEY_HELP.map(([keys, id]) => {
+      const s = document.createElement('span'),
+        k = document.createElement('kbd');
+      k.textContent = keys;
+      s.append(k, t(`keys.${id}`));
+      return s;
+    }),
+  );
+  $('toolHelp').scrollTop = 0;
+  $('toolHelpBack').focus({ preventScroll: true });
 }
 
 const seen = {};
@@ -132,19 +172,22 @@ export function hud() {
   if (!world || inMenu()) return;
   put(
     'saved',
-    `${world.home} home, ${world.level.need} needed`,
+    t('hud.saved', { home: world.home, need: world.level.need }),
     (v) => ($('saved').textContent = v),
   );
   const s = Math.ceil(world.time),
     out = world.level.count - world.released;
   put(
     'clock',
-    `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} left, ${out ? `${out} still in the egg` : 'egg is empty'}`,
+    t('hud.clock', {
+      time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`,
+      egg: out ? t('hud.inEgg', { n: out }) : t('hud.eggEmpty'),
+    }),
     (v) => ($('clock').textContent = v),
   );
-  put('nuke', world.nuked ? 'Oh dear' : game.nukeArmed ? 'Sure?' : 'Nuke', (v) => {
+  put('nuke', t(world.nuked ? 'hud.nuked' : game.nukeArmed ? 'hud.nukeSure' : 'hud.nuke'), (v) => {
     $('nuke').textContent = v;
-    $('nuke').setAttribute('aria-pressed', v === 'Sure?');
+    $('nuke').setAttribute('aria-pressed', game.nukeArmed);
     $('nuke').disabled = world.nuked;
   });
   put('fast', game.fast, (v) => $('fast').setAttribute('aria-pressed', v));
@@ -157,7 +200,7 @@ export function hud() {
     b.dataset.state = state;
     b.lastChild.textContent = left;
     b.setAttribute('aria-pressed', game.tool === id);
-    b.setAttribute('aria-label', `${TOOLS.find((t) => t.id === id).name}, ${left} left`);
+    b.setAttribute('aria-label', t('hud.toolLeft', { name: t(`tools.${id}.name`), n: left }));
     // The block tool stays usable, because it also releases blockers
     b.disabled = !left && id !== 'block';
   }

@@ -368,22 +368,73 @@ h2 {
   -webkit-user-select: text;
 }
 #keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
   max-width: none;
-  margin: 18px 0 0;
   font-size: 15px;
+}
+/* The pause menu: one choice below the other */
+.paused {
+  width: min(480px, 94vw);
+}
+.paused .row {
+  display: grid;
+}
+#toolHelp {
+  width: min(920px, 96vw);
+}
+#toolList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 26px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  line-height: 1.25;
+}
+#toolList li {
+  display: flex;
+  gap: 12px;
+}
+#toolList svg {
+  flex: none;
+  width: 54px;
+  height: 47px;
+}
+#toolList b {
+  font-size: 20px;
+  font-weight: 800;
+}
+#toolList p {
+  margin: 0;
+}
+#languages {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  gap: 6px;
+  filter: var(--shadow);
+}
+#languages button {
+  min-height: 44px;
+  padding: 6px 14px 4px;
+}
+#languages [aria-pressed='true'] {
+  background: var(--gold);
 }
 .screen kbd {
   display: inline-block;
   min-width: 22px;
-  margin: 0 1px 0 9px;
+  margin: 0 5px 0 0;
   padding: 0 5px;
   background: #e8d7bb;
   font:
     800 14px/1.5 'Baloo 2',
     sans-serif;
-}
-.screen kbd + kbd {
-  margin-left: 1px;
 }
 .row {
   display: flex;
@@ -429,6 +480,9 @@ h2 {
 @media (max-width: 620px) {
   #levels {
     grid-template-columns: repeat(2, 1fr);
+  }
+  #toolList {
+    grid-template-columns: 1fr;
   }
   #tools {
     flex-wrap: wrap;
@@ -488,8 +542,11 @@ h2 {
   #levels button {
     min-height: 58px;
   }
-  #keys {
-    display: none;
+  .screen p {
+    margin-bottom: 10px;
+  }
+  .row button {
+    padding-block: 8px 6px;
   }
 }
 /* Tall screens: the menu on top, the dodo below */
@@ -497,7 +554,7 @@ h2 {
   #title {
     inset: 0;
     justify-content: start;
-    padding: 5vh 4vw 0;
+    padding: max(5vh, 74px) 4vw 0; /* below the language buttons */
   }
   h1 {
     font-size: min(25vw, 15vh);
