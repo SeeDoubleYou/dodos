@@ -189,9 +189,11 @@ export function stepGadgets(world, dt) {
   for (const d of world.dodos) {
     if (d.state === 'port' && d.timer >= C.PORTAL_TIME) {
       [d.x, d.y] = [d.portal.x, d.portal.y];
+      setState(d, 'arrive');
+      emit(world, 'portOut', d.x, d.y);
+    } else if (d.state === 'arrive' && d.timer >= C.PORTAL_TIME) {
       setState(d, 'walk');
       d.cooldown = 0.5;
-      emit(world, 'portOut', d.x, d.y);
     }
     // Walkers queue politely while somebody else is in the basket
     d.waiting =

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BREEDS, breedOf } from '../breeds.js';
-import { TREBUCHET } from '../config.js';
+import { PORTAL_TIME, TREBUCHET } from '../config.js';
 import { clamp } from '../utils.js';
 import { COLORS as C, FLOCK } from './palette.js';
 import { Cutout, S, paper, sx, sy } from './paper.js';
@@ -587,6 +587,7 @@ export class DodoView {
         (d.state === 'load' && d.tilt !== 0) ||
         d.state === 'drown' ||
         d.state === 'port' ||
+        d.state === 'arrive' ||
         fused,
       job = d.state;
     root.visible =
@@ -680,10 +681,12 @@ export class DodoView {
     } else if (job === 'home') {
       root.scale.multiplyScalar(Math.max(0.05, 1 - d.timer * 1.6));
       root.position.z -= d.timer * 0.5;
-    } else if (job === 'port') {
-      const k = Math.max(0.05, 1 - d.timer / 0.35);
+    } else if (job === 'port' || job === 'arrive') {
+      // Spin away into the teleporter, and out of the other one in the same way
+      const gone = Math.min(1, d.timer / PORTAL_TIME),
+        k = Math.max(0.05, job === 'port' ? 1 - gone : gone);
       root.scale.multiplyScalar(k);
-      root.rotation.z = d.timer * 14;
+      root.rotation.z = (job === 'port' ? 1 - k : k - 1) * 4.9;
       root.position.y += 0.5 * (1 - k);
     } else if (job === 'load') {
       // A happy little hop, and then a seat behind the front of the basket
