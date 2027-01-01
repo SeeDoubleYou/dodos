@@ -78,7 +78,7 @@ export default {
     float: { name: 'Paraplu', text: 'Maakt elke val veilig voor de dodo die hem vasthoudt.' },
     port: {
       name: 'Teleporters',
-      text: 'Plaats eerst de ingang, dan de uitgang. Werkt alleen in de gestippelde gebieden en raakt op.',
+      text: 'Plaats eerst de ingang, dan de uitgang. Zakt weg in modder en raakt op.',
     },
     treb: {
       name: 'Katapult',
@@ -102,7 +102,8 @@ export default {
   hints: {
     trebAim: 'Sleep het doelwit naar waar ze moeten landen. Druk dan op Bouwen.',
     trebGround: 'Een katapult heeft vlakke, vrije grond nodig.',
-    portGround: 'Teleporters werken alleen op vlakke grond in een gestippeld gebied.',
+    portMud: 'Gloek. Modder houdt geen teleporter.',
+    portGround: 'Een teleporter heeft vlakke, vrije grond nodig.',
     ground: 'Dat heeft vlakke, vrije grond nodig.',
     portOut: 'Dat is de ingang. Plaats nu de uitgang.',
     pickTool: 'Kies eerst onderaan een gereedschap en klik dan op een dodo.',
@@ -142,6 +143,7 @@ export default {
       'IK HEB SPIJT!',
     ],
     splat: ['SPLET!', 'FLATS!', 'OEF!', 'PANNENKOEK!'],
+    sink: ['BLORP!', 'SLURP!', 'FLOEP!'],
     drown: ['BLUB!', 'PLONS!', 'GLOEK!'],
     pop: ['POEF!', 'PLOF!', 'KABOEM!', 'DOEI!'],
     bounce: ['BOING!'],

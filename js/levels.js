@@ -1,7 +1,7 @@
 /**
  * Levels, in the order of their names in lang/. Ground is a list of polygons, `steel` a list of [x, y, w, h] boxes nobody can dig.
  * `code` lets players start there on another device, so never change one that is live.
- * `zones` are [x0, x1, y] stretches where a teleporter may stand. Unlisted tools are unavailable.
+ * `mud` are [x0, x1, y] stretches of the surface where a teleporter sinks. Unlisted tools are unavailable.
  */
 const box = (x0, y0, x1, y1) => [
   [x0, y0],
@@ -119,11 +119,12 @@ export const LEVELS = [
       island(1240, 1700, 370, 84),
       box(1240, 240, 1300, 380),
       box(1640, 240, 1700, 380),
+      island(985, 1135, 190, 60), // dry, but a deadly drop
     ],
     steel: [[760, 180, 140, 400]],
-    zones: [
-      [480, 700, 560],
-      [1330, 1480, 370],
+    mud: [
+      [610, 760, 560],
+      [900, 2070, 560],
     ],
     portUses: 18,
     tools: { port: 1, dig: 2, bash: 1 },
@@ -160,11 +161,15 @@ export const LEVELS = [
       box(900, 140, 960, 480),
       coast(1440, 1900, 450),
       coast(2110, 2860, 340),
+      island(2260, 2420, 130, 60), // dry, but a deadly drop
     ],
     steel: [[900, 140, 60, 340]],
-    zones: [
-      [640, 860, 460],
-      [1480, 1640, 450],
+    mud: [
+      [48, 900, 280],
+      [48, 330, 460],
+      [620, 900, 460],
+      [1660, 1780, 450],
+      [2110, 2860, 340],
     ],
     portUses: 24,
     tools: { dig: 2, bash: 1, build: 3, block: 2, float: 2, port: 1 },

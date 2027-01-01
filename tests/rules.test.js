@@ -130,3 +130,26 @@ test('a dodo that pops in the basket is gone for good', () => {
   assert.ok(world.nuked);
   assert.equal(world.home + world.lost, world.dodos.length);
 });
+
+test('a teleporter sinks in mud for free, and stands anywhere else', () => {
+  const world = createWorld(LEVELS[5]);
+  assert.equal(place(world, 'port', 680, 550), false);
+  assert.equal(world.sunk.length, 1);
+  assert.equal(world.tools.port, 1);
+  assert.ok(place(world, 'port', 540, 550));
+  assert.equal(place(world, 'port', 1500, 550), false);
+  assert.ok(place(world, 'port', 1060, 180));
+  assert.equal(world.ports[0].pair, world.ports[1]);
+});
+
+test('level 6 has dry spots that are traps, and one more way home', () => {
+  const home = (from, to) => {
+    const world = createWorld(LEVELS[5]);
+    assert.ok(place(world, 'port', from, 550) && place(world, 'port', ...to));
+    run(world, 120);
+    return world.home;
+  };
+  assert.equal(home(540, [1060, 180]), 0); // too high
+  assert.equal(home(540, [2160, 550]), 0); // past the house, in the wrong direction
+  assert.equal(home(150, [2160, 550]), LEVELS[5].count); // the same, but on their way back
+});

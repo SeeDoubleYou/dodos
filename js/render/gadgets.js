@@ -75,32 +75,6 @@ export function buildHome([x, y]) {
   return g;
 }
 
-/** Dashed frame around a stretch where teleporters may stand. */
-export function buildZone([a, b, y]) {
-  const g = pixelGroup(a, y, -0.55),
-    w = b - a,
-    c = new Cutout(3),
-    dash = 20,
-    top = -126;
-  for (let x = 4; x < w - 12; x += dash * 1.6) c.rect(x, top, dash, 5, C.port, 0);
-  for (let yy = top; yy < -20; yy += dash * 1.6)
-    for (const x of [0, w - 5]) c.rect(x, yy, 5, dash, C.port, 0);
-  g.add(c.mesh());
-  const sheet = new THREE.Mesh(
-    new THREE.PlaneGeometry(w, -top),
-    new THREE.MeshBasicMaterial({
-      color: C.port2,
-      transparent: true,
-      opacity: 0.25,
-      depthWrite: false,
-    }),
-  );
-  sheet.position.set(w / 2, -top / 2, -3);
-  g.add(sheet);
-  g.sheet = sheet;
-  return g;
-}
-
 const spiral = (r, turns) =>
   [...Array(44)].map((_, i) => {
     const k = i / 43,

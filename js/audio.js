@@ -196,6 +196,14 @@ export const audio = {
       portOut: () => this.tone(1400, 0.3, { to: 320, vol: 0.13 }),
       creak: () => this.tone(95, 0.4, { type: 'sawtooth', to: 150, vol: 0.09 }),
       bonk: () => this.tone(230, 0.12, { type: 'square', to: 120, vol: 0.14 }),
+      sink: () =>
+        [0, 0.16, 0.34, 0.6].forEach((d, i) =>
+          this.tone(300 - i * 55, 0.14, {
+            to: 130 - i * 18,
+            vol: 0.2,
+            at: this.ctx.currentTime + d,
+          }),
+        ),
       nope: () => this.tone(170, 0.16, { type: 'square', to: 140, vol: 0.1 }),
       won: () =>
         [392, 523, 659, 784, 1047].forEach((n, i) =>

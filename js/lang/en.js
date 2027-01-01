@@ -75,7 +75,7 @@ export default {
     float: { name: 'Umbrella', text: 'Makes any fall safe for the dodo that holds it.' },
     port: {
       name: 'Teleporter pair',
-      text: 'Place the way in, then the way out. Works only inside the dashed areas, and wears out.',
+      text: 'Place the way in, then the way out. It sinks in mud, and it wears out.',
     },
     treb: {
       name: 'Trebuchet',
@@ -99,7 +99,8 @@ export default {
   hints: {
     trebAim: 'Drag the target to where they should land. Then press Build.',
     trebGround: 'A trebuchet needs flat, free ground.',
-    portGround: 'Teleporters only work on flat ground inside a dashed area.',
+    portMud: 'Glug. Mud does not hold a teleporter.',
+    portGround: 'A teleporter needs flat, free ground.',
     ground: 'That needs flat, free ground.',
     portOut: 'That is the way in. Now place the way out.',
     pickTool: 'Pick a tool below first, then click a dodo.',
@@ -138,6 +139,7 @@ export default {
       'I REGRET THIS!',
     ],
     splat: ['SPLAT!', 'FLOP!', 'OOF!', 'PANCAKE!'],
+    sink: ['BLORP!', 'GLOOP!', 'SQUELCH!'],
     drown: ['BLUB!', 'PLOP!', 'GLUG!'],
     pop: ['POP!', 'POOF!', 'KABLAM!', 'BYE!'],
     bounce: ['BOING!'],

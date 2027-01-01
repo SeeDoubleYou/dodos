@@ -32,19 +32,16 @@ const level = (world, x, y, half) =>
     return g !== null;
   });
 
-/** Where a gadget would stand for a pointer position. `ok` is false where it does not fit. */
+/** Where a gadget would stand for a pointer position. `ok` is false where it does not fit, or sinks in `mud`. */
 export function spot(world, tool, x, y) {
   const g = groundBelow(world, x, y - 30, 260);
   if (g === null) return { x, y, ok: false };
   const half = { port: 34, treb: 70, tramp: 44 }[tool],
     gadgets = [...world.ports, ...world.trebs, ...world.tramps],
     crowded = gadgets.some((o) => Math.abs(o.x - x) < 80 && Math.abs(o.y - g) < 60);
-  let ok = g < world.sea && level(world, x, g, half) && !crowded;
-  if (tool === 'port')
-    ok &&= (world.level.zones ?? []).some(
-      ([a, b, zy]) => x >= a + 30 && x <= b - 30 && Math.abs(zy - g) < 20,
-    );
-  return { x, y: g, ok };
+  const fits = g < world.sea && level(world, x, g, half) && !crowded,
+    mud = fits && tool === 'port' && world.terrain.isMud(x, g, half);
+  return { x, y: g, ok: fits && !mud, mud };
 }
 
 /** Place a gadget. The trebuchet also needs a landing target. */
@@ -53,6 +50,12 @@ export function place(world, tool, x, y, target) {
     waitingPort = world.ports.find((p) => !p.pair),
     available = world.tools[tool] > 0 || (tool === 'port' && waitingPort),
     shot = tool === 'treb' && target ? aim(s.x, s.y, target[0], target[1]) : null;
+  if (s.mud && available) {
+    // Costs nothing but dignity
+    world.sunk.push({ x, y: s.y, exit: !!waitingPort, t: 0 });
+    emit(world, 'sink', x, s.y);
+    return false;
+  }
   if (!s.ok || !available || (tool === 'treb' && !shot)) {
     emit(world, 'nope', x, y);
     return false;
@@ -185,6 +188,7 @@ function stepTrebuchet(world, t, dt) {
 
 export function stepGadgets(world, dt) {
   for (const t of world.tramps) t.squash = Math.max(0, t.squash - dt * 3);
+  for (const p of world.sunk) p.t += dt;
   for (const t of world.trebs) stepTrebuchet(world, t, dt);
   for (const d of world.dodos) {
     if (d.state === 'port' && d.timer >= C.PORTAL_TIME) {

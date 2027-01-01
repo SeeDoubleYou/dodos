@@ -18,7 +18,7 @@ export const SOLUTIONS = [
   [{ place: ['tramp', 702, 630] }],
   [{ place: ['treb', 480, 590, [1400, 420]] }],
   [
-    { place: ['port', 600, 550] },
+    { place: ['port', 540, 550] },
     { place: ['port', 1400, 360] },
     { tool: 'dig', when: anyReaches(1500, 370) },
   ],
@@ -28,9 +28,9 @@ export const SOLUTIONS = [
     { tool: 'bash', when: anyReaches(1972, 360) },
   ],
   [
-    { place: ['port', 750, 450] },
+    { place: ['port', 500, 450] },
     { place: ['port', 1540, 440] },
-    { tool: 'dig', when: reaches(0, 500) },
+    { tool: 'dig', when: reaches(0, 330) },
     {
       tool: 'block',
       when: (d, w) => walking(d) && d.x > 1700 && w.dodos.some((o) => o.x > d.x + 40),
