@@ -221,13 +221,12 @@ export function buildTreb(dir, material = paper) {
       .strip(
         [
           [46, 0],
-          [-118, 0],
+          [-TREBUCHET.arm, 0],
         ],
         12,
         C.wood,
         -5,
       )
-      .path('M-146 -14L-96 -14L-104 10C-114 18 -128 18 -138 10Z', C.wood2, -16, 32)
       .rect(28, -8, 52, 50, C.red, -22, 44)
       .strip(
         [
@@ -241,16 +240,35 @@ export function buildTreb(dir, material = paper) {
       )
       .mesh(material),
   );
+  // The basket hangs from the arm, so that it stays level while somebody climbs in
+  g.basket = new THREE.Group();
+  g.basket.position.x = -TREBUCHET.arm;
+  g.basket.add(
+    new Cutout(5)
+      .path('M-34 -18L34 -18L25 12C14 21 -14 21 -25 12Z', C.wood2, -20, 40)
+      .rect(-36, -21, 72, 8, C.gold, -22, 44)
+      .mesh(material),
+  );
+  g.arm.add(g.basket);
   turn.add(g.arm);
   return g;
 }
-/** Arm angle through loading, the swing and the slow way back down. */
-export function trebAngle(t) {
-  const rest = 0.86,
-    thrown = -1.25;
-  if (t.state === 'swing') return rest + (thrown - rest) * Math.min(1, t.t / TREBUCHET.swing) ** 2;
-  if (t.state === 'reload') return thrown + (rest - thrown) * Math.min(1, t.t / TREBUCHET.reload);
-  return rest;
+export function poseTreb(g, { angle, tilt }) {
+  g.arm.rotation.z = angle;
+  g.basket.rotation.z = tilt - angle;
+}
+/** Shows where the dodos of a trebuchet will land. */
+export function buildTarget() {
+  const g = pixelGroup(0, 0, 0.7);
+  g.add(
+    new Cutout(4)
+      .oval(0, 0, 40, 40, C.cream, 0, 4)
+      .oval(0, 0, 33, 33, C.red, 4, 2)
+      .oval(0, 0, 21, 21, C.cream, 6, 2)
+      .oval(0, 0, 10, 10, C.red, 8, 2)
+      .mesh(),
+  );
+  return g;
 }
 export const ghosts = {
   port: () => buildPort(ghostPaper),

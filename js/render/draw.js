@@ -1,16 +1,18 @@
 import * as THREE from 'three';
-import { BOUNCE_HEIGHT, BOUNCE_SPEED, GRAVITY, TRAMPOLINE } from '../config.js';
+import { BOUNCE_HEIGHT, BOUNCE_SPEED, GRAVITY, TARGET, TRAMPOLINE, TREBUCHET } from '../config.js';
+import { trebuchetPose } from '../game/gadgets.js';
 import { Backdrop } from './backdrop.js';
 import { DodoView } from './dodo.js';
 import {
   buildEgg,
   buildHome,
   buildPort,
+  buildTarget,
   buildTramp,
   buildTreb,
   buildZone,
   ghosts,
-  trebAngle,
+  poseTreb,
 } from './gadgets.js';
 import { COLORS } from './palette.js';
 import { Cutout, S, pixelGroup, sx, sy } from './paper.js';
@@ -37,8 +39,9 @@ marker.add(
     .path('M-9 -19L9 -19L0 -7Z', COLORS.gold, 5, 2)
     .mesh(),
 );
-marker.visible = false;
-scene.add(dots, marker);
+const target = buildTarget();
+target.visible = marker.visible = false;
+scene.add(dots, marker, target);
 
 function dispose(root) {
   root.traverse((o) => {
@@ -105,7 +108,7 @@ function drawGadgets(world, dt) {
   for (const t of world.trebs) {
     const v = gadget(t, () => buildTreb(t.shot.dir));
     v.position.z = -0.1;
-    v.arm.rotation.z = trebAngle(t);
+    poseTreb(v, trebuchetPose(t));
   }
 }
 
@@ -128,6 +131,9 @@ function drawDots(path) {
 /** The see-through gadget under the pointer, and the path dodos would take. */
 function drawPreview(preview) {
   for (const k in current.ghost) current.ghost[k].visible = false;
+  target.visible = !!preview?.target;
+  if (target.visible)
+    target.position.set(sx(preview.target[0]), sy(preview.target[1] - TARGET), 0.7);
   if (!preview || !ghosts[preview.tool]) return drawDots(null);
   const { tool, spot, shot } = preview,
     g = (current.ghost[tool] ??= ghosts[tool]());
@@ -137,7 +143,7 @@ function drawPreview(preview) {
   g.scale.setScalar(S * (spot.ok ? 1 : 0.7));
   if (tool === 'treb') {
     g.children[0].scale.x = shot?.dir ?? 1;
-    g.arm.rotation.z = 0.86;
+    poseTreb(g, { angle: TREBUCHET.rest, tilt: 0 });
   }
   if (tool === 'tramp' && spot.ok) {
     const vy = -Math.sqrt(2 * GRAVITY * BOUNCE_HEIGHT);

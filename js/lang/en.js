@@ -37,6 +37,8 @@ export default {
     inEgg: '{n} still in the egg',
     eggEmpty: 'egg is empty',
     toolLeft: '{name}, {n} left',
+    build: 'Build',
+    cancel: 'Cancel',
     pause: 'Pause',
     pauseTitle: 'Pause (P)',
     fast: 'Fast',
@@ -77,7 +79,7 @@ export default {
     },
     treb: {
       name: 'Trebuchet',
-      text: 'Press where it stands, drag to where the dodos should land, and let go.',
+      text: 'Press where it stands, drag to where the dodos should land, and let go. With a finger: tap the spot, drag the target and press Build.',
     },
     tramp: {
       name: 'Trampoline',
@@ -95,7 +97,7 @@ export default {
     music: 'music',
   },
   hints: {
-    trebReach: 'Too far, or too close. Drag to a spot within reach.',
+    trebAim: 'Drag the target to where they should land. Then press Build.',
     trebGround: 'A trebuchet needs flat, free ground.',
     portGround: 'Teleporters only work on flat ground inside a dashed area.',
     ground: 'That needs flat, free ground.',

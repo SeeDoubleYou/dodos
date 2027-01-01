@@ -1,10 +1,10 @@
 import { audio } from '../audio.js';
-import { TOOLS } from '../config.js';
+import { TARGET, TOOLS, TREBUCHET } from '../config.js';
 import { t } from '../i18n.js';
 import { mascotLook, pokeMascot } from '../render/mascot.js';
-import { scrollBy, toLevel, view } from '../render/stage.js';
+import { scrollBy, scrollTo, toLevel, toScreen, view } from '../render/stage.js';
 import { hint, inMenu, shoutOut, showCodeForm, showToolHelp } from '../ui.js';
-import { $ } from '../utils.js';
+import { $, clamp } from '../utils.js';
 import { assign, canAssign } from './dodo.js';
 import {
   continueGame,
@@ -18,12 +18,13 @@ import {
   startLevel,
   togglePause,
 } from './flow.js';
-import { aim, place, spot } from './gadgets.js';
+import { aim, landing, place, spot } from './gadgets.js';
 import { game } from './state.js';
 import { isActive } from './world.js';
 
 const REACH = 62; // how close to a dodo a click has to be
-const pointer = { x: 0, y: 0, over: false, down: null, panning: false };
+const FINGER = 56; // how close to a part of the draft a finger has to be, in screen pixels
+const pointer = { x: 0, y: 0, over: false, down: null, start: null, panning: false, grab: null };
 const held = new Set();
 let pokes = 0;
 
@@ -43,24 +44,78 @@ function dodoAt([x, y]) {
   return best;
 }
 
-/** Trebuchet: the press sets the spot, the drag sets the target. */
-function trebuchetPlan(at) {
-  const from = pointer.down ?? at,
-    s = spot(game.world, 'treb', ...from),
-    dragged = pointer.down && Math.hypot(at[0] - from[0], at[1] - from[1]) > 40,
-    target = dragged ? at : [s.x + 420, s.y];
+const trebuchetPlan = (from, to) => {
+  const s = spot(game.world, 'treb', ...from),
+    target = landing(game.world, s.x, ...to);
   return { tool: 'treb', spot: s, target, shot: aim(s.x, s.y, ...target) };
+};
+/** Mouse: the press sets the spot, the drag sets the target. */
+function mousePlan(at) {
+  const from = pointer.down ?? at,
+    dragged = pointer.down && Math.hypot(at[0] - from[0], at[1] - from[1]) > 40;
+  return trebuchetPlan(from, dragged ? at : [from[0] + 420, from[1]]);
+}
+
+/*
+ * Touch: a finger hides what it points at, so the trebuchet starts as a draft. Its parts can be
+ * dragged, or a tap moves the target, until Build is pressed.
+ */
+const draftPlan = () => trebuchetPlan([game.draft.x, game.draft.y], game.draft.target);
+function startDraft([x, y]) {
+  const right = view.target + view.width / 2 - 60,
+    distance = clamp(right - x, TREBUCHET.near + 20, 420);
+  game.draft = { x, y, target: [x + distance, y] };
+  if (x + distance > right) scrollTo(x + distance / 2);
+  hint(t('hints.trebAim'), 6);
+}
+/** The part of the draft under a finger, with its offset from that finger. */
+function grabDraft(clientX, clientY) {
+  const { spot: s, target } = draftPlan(),
+    [x, y] = toLevel(clientX, clientY);
+  return [
+    { part: 'target', at: target, middle: [target[0], target[1] - TARGET] },
+    { part: 'treb', at: [s.x, s.y], middle: [s.x, s.y - 60] },
+  ]
+    .map(({ part, at, middle }) => {
+      const [left, top] = toScreen(...middle);
+      return {
+        part,
+        far: Math.hypot(left - clientX, top - clientY),
+        dx: at[0] - x,
+        dy: at[1] - y,
+      };
+    })
+    .filter((g) => g.far < FINGER)
+    .sort((a, b) => a.far - b.far)[0];
+}
+/** Keep the part under the finger, and look further when it gets to the edge of the screen. */
+function dragDraft(dt) {
+  const { grab } = pointer;
+  if (!grab || !game.draft || game.state !== 'play') return;
+  const edge = (pointer.x > innerWidth - 50) - (pointer.x < 50);
+  if (edge) scrollBy(edge * dt * 600);
+  const [x, y] = toLevel(pointer.x, pointer.y),
+    at = [x + grab.dx, y + grab.dy];
+  if (grab.part === 'target') game.draft.target = at;
+  else [game.draft.x, game.draft.y] = at;
+}
+function build() {
+  const { spot: s, target } = draftPlan();
+  if (!place(game.world, 'treb', s.x, s.y, target)) return hint(t('hints.trebGround'), 4);
+  game.draft = game.tool = null;
+  hint('');
 }
 
 /** What the renderer should show around the pointer. */
 export function pointerView() {
+  if (game.state === 'play' && game.draft) return { tool: 'treb', preview: draftPlan() };
   if (game.state !== 'play' || !pointer.over || pointer.panning) return { tool: game.tool };
   const at = toLevel(pointer.x, pointer.y);
   if (onGround()) {
     const { ports, tools } = game.world;
     if (!tools[game.tool] && !(game.tool === 'port' && ports.some((p) => !p.pair)))
       return { tool: game.tool };
-    if (game.tool === 'treb') return { tool: 'treb', preview: trebuchetPlan(at) };
+    if (game.tool === 'treb') return { tool: 'treb', preview: mousePlan(at) };
     return {
       tool: game.tool,
       preview: { tool: game.tool, spot: spot(game.world, game.tool, ...at) },
@@ -72,9 +127,9 @@ export function pointerView() {
 function useTool(at) {
   const { world, tool } = game;
   if (tool === 'treb') {
-    const plan = trebuchetPlan(at);
-    if (place(world, 'treb', ...pointer.down, plan.target)) game.tool = null;
-    else hint(plan.spot.ok ? t('hints.trebReach') : t('hints.trebGround'), 4);
+    const { target } = mousePlan(at);
+    if (place(world, 'treb', ...pointer.down, target)) game.tool = null;
+    else hint(t('hints.trebGround'), 4);
   } else if (onGround()) {
     if (!place(world, tool, ...at))
       hint(tool === 'port' ? t('hints.portGround') : t('hints.ground'), 4);
@@ -90,6 +145,7 @@ function useTool(at) {
 
 const canvas = $('view');
 canvas.addEventListener('pointerdown', (e) => {
+  if (!e.isPrimary) return; // one finger at a time
   audio.start();
   Object.assign(pointer, { x: e.clientX, y: e.clientY, over: true });
   if (game.state === 'title' && pokeMascot(e.clientX, e.clientY)) {
@@ -99,27 +155,40 @@ canvas.addEventListener('pointerdown', (e) => {
   if (game.state !== 'play') return;
   canvas.setPointerCapture(e.pointerId);
   const at = toLevel(e.clientX, e.clientY);
+  pointer.down = at;
+  pointer.start = [e.clientX, e.clientY];
+  pointer.grab = game.draft ? grabDraft(e.clientX, e.clientY) : null;
   // Dragging empty space, or any other button, looks around
   pointer.panning = e.button !== 0 || (!onGround() && !dodoAt(at));
-  pointer.down = at;
 });
 canvas.addEventListener('pointermove', (e) => {
+  if (!e.isPrimary) return;
+  // A finger places things with a tap, so that a longer move can look around
+  if (e.pointerType !== 'mouse' && pointer.down && onGround() && !pointer.grab)
+    pointer.panning ||= Math.hypot(e.clientX - pointer.start[0], e.clientY - pointer.start[1]) > 10;
   if (pointer.panning && pointer.down)
     scrollBy(((pointer.x - e.clientX) / innerWidth) * view.width);
   Object.assign(pointer, { x: e.clientX, y: e.clientY, over: true });
 });
 canvas.addEventListener('pointerup', (e) => {
-  if (pointer.down && !pointer.panning && game.state === 'play')
-    useTool(toLevel(e.clientX, e.clientY));
-  pointer.down = null;
+  if (!e.isPrimary) return;
+  if (pointer.down && !pointer.panning && !pointer.grab && game.state === 'play') {
+    const at = toLevel(e.clientX, e.clientY);
+    if (game.draft) game.draft.target = at;
+    else if (game.tool === 'treb' && e.pointerType !== 'mouse') startDraft(at);
+    else useTool(at);
+  }
+  pointer.down = pointer.grab = null;
   pointer.panning = false;
   if (e.pointerType !== 'mouse') pointer.over = false;
 });
 canvas.addEventListener('pointercancel', () =>
-  Object.assign(pointer, { down: null, panning: false }),
+  Object.assign(pointer, { down: null, grab: null, panning: false }),
 );
 canvas.addEventListener('pointerleave', () => (pointer.over = false));
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+// Without this, a button ignores the first tap after a quick drag over the canvas
+canvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
 canvas.addEventListener(
   'wheel',
   (e) => {
@@ -150,8 +219,9 @@ addEventListener('blur', () => {
   if (game.state === 'play') togglePause();
 });
 
-/** Scroll while an arrow key is down. */
-export function scrollKeys(dt) {
+/** What goes on while a key or finger is held: looking around, and aiming. */
+export function holdInput(dt) {
+  dragDraft(dt);
   const dir = (held.has('arrowright') || held.has('d')) - (held.has('arrowleft') || held.has('a'));
   if (dir && game.state === 'play') scrollBy(dir * dt * 1100);
 }
@@ -165,6 +235,11 @@ click('pause', togglePause);
 click('fast', toggleFast);
 click('nuke', pressNuke);
 click('restart', restart);
+click('aimBuild', build);
+click('aimCancel', () => {
+  pickTool('treb');
+  hint('');
+});
 click('panelMain', panelMain);
 click('panelRetry', restart);
 click('panelMenu', openLevels);

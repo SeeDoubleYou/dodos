@@ -1,6 +1,6 @@
 import * as C from '../config.js';
 import { setState, startAir } from './dodo.js';
-import { emit, groundBelow } from './world.js';
+import { emit, groundBelow, solid } from './world.js';
 
 /** Speed needed to fly from a trebuchet to a target, or null when it is out of range. */
 export function aim(x, y, tx, ty) {
@@ -8,11 +8,22 @@ export function aim(x, y, tx, ty) {
     ox = x + dir * 30,
     oy = y - C.TREBUCHET.lift,
     dx = tx - ox;
-  if (Math.abs(tx - x) < 160 || Math.abs(tx - x) > C.TREBUCHET.range) return null;
+  const far = Math.abs(tx - x); // with a pixel to spare for rounding
+  if (far < C.TREBUCHET.near - 1 || far > C.TREBUCHET.range + 1) return null;
   const top = Math.min(oy, ty) - C.TREBUCHET.arc,
     vy = -Math.sqrt(2 * C.GRAVITY * (oy - top)),
     time = -vy / C.GRAVITY + Math.sqrt((2 * (ty - top)) / C.GRAVITY);
   return { dir, ox, oy, vx: dx / time, vy, time };
+}
+
+/** Where a trebuchet at x can throw dodos for a pointer at tx, ty: in range and on the ground. */
+export function landing(world, x, tx, ty) {
+  const { near, range } = C.TREBUCHET,
+    dir = tx < x ? -1 : 1,
+    lx = x + dir * Math.min(range, Math.max(near, Math.abs(tx - x)));
+  let y = Math.min(ty, world.sea);
+  while (y > 0 && solid(world, lx, y)) y--;
+  return [lx, groundBelow(world, lx, y, world.sea - y) ?? world.sea - 45]; // or just above the waves
 }
 
 const level = (world, x, y, half) =>
@@ -47,7 +58,8 @@ export function place(world, tool, x, y, target) {
     return false;
   }
   if (tool === 'tramp') world.tramps.push({ x, y: s.y, squash: 0 });
-  if (tool === 'treb') world.trebs.push({ x, y: s.y, shot, state: 'ready', t: 0, rider: null });
+  if (tool === 'treb')
+    world.trebs.push({ x, y: s.y, shot, state: 'ready', t: 0, rider: null, from: 0 });
   if (tool === 'port') {
     const port = { x, y: s.y, pair: null, exit: !!waitingPort, uses: world.level.portUses ?? 20 };
     if (waitingPort) {
@@ -97,27 +109,70 @@ export function enterPortal(world, dodo) {
   return true;
 }
 
-export const basketX = (t) => t.x - t.shot.dir * C.TREBUCHET.basket;
+/**
+ * Where the moving parts of a trebuchet are: the arm angle, the basket's own tilt and the
+ * seat in it. Angles are for a throw to the right; the seat is in level pixels.
+ */
+export function trebuchetPose(t) {
+  const { rest, thrown, hop, swing, reload, arm, pivot } = C.TREBUCHET;
+  let k = 0, // how far thrown, 0 to 1
+    dip = 0;
+  if (t.state === 'swing') k = Math.min(1, t.t / swing) ** 2;
+  else if (t.state === 'reload') k = 1 - Math.min(1, t.t / reload);
+  else if (t.state === 'load' && t.t > hop)
+    dip = 0.07 * Math.sin((t.t - hop) * 24) * Math.exp(-(t.t - hop) * 9);
+  const angle = rest + (thrown - rest) * k + dip,
+    tilt = -1.3 * k,
+    x = -arm * Math.cos(angle) + 10 * Math.sin(tilt),
+    y = pivot - arm * Math.sin(angle) - 10 * Math.cos(tilt);
+  return { angle, tilt, x: t.x + t.shot.dir * x, y: t.y - y };
+}
+
+const basketX = (t) => t.x - t.shot.dir * C.TREBUCHET.arm * Math.cos(C.TREBUCHET.rest);
+/** Distance a dodo still has to walk to the basket, or null when it is somewhere else. */
+function toBasket(t, dodo) {
+  const ahead = (basketX(t) - dodo.x) * dodo.dir;
+  return Math.abs(t.y - dodo.y) < 30 && ahead > -5 && ahead <= C.TREBUCHET.reach ? ahead : null;
+}
 
 export function boardTrebuchet(world, dodo) {
-  const t = world.trebs.find(
-    (o) => o.state === 'ready' && Math.abs(basketX(o) - dodo.x) < 5 && Math.abs(o.y - dodo.y) < 30,
-  );
+  const t = world.trebs.find((o) => o.state === 'ready' && toBasket(o, dodo) !== null);
   if (!t) return false;
-  t.state = 'load';
-  t.t = 0;
-  t.rider = dodo;
-  dodo.x = basketX(t);
+  Object.assign(t, { state: 'load', t: 0, rider: dodo, from: [dodo.x, dodo.y] });
   dodo.dir = t.shot.dir;
+  dodo.tilt = 0;
   setState(dodo, 'load');
-  emit(world, 'creak', dodo.x, dodo.y);
+  emit(world, 'hop', dodo.x, dodo.y);
   return true;
 }
 
+/** Hop into the basket, sit, and go up with it until the arm lets go. */
+function moveRider(world, t, dt) {
+  const { hop, swing } = C.TREBUCHET,
+    { rider, from, shot } = t,
+    seat = trebuchetPose(t),
+    mix = (a, b, k) => a + (b - a) * k;
+  rider.tilt = seat.tilt * shot.dir;
+  if (t.state === 'load') {
+    const k = Math.min(1, t.t / hop);
+    rider.x = mix(from[0], seat.x, k);
+    rider.y = mix(from[1], seat.y, k) - 4 * 52 * k * (1 - k);
+    if (k === 1 && t.t - dt < hop) emit(world, 'creak', rider.x, rider.y);
+  } else {
+    const k = Math.min(1, t.t / swing) ** 12; // lets go at the very end
+    rider.x = mix(seat.x, shot.ox, k);
+    rider.y = mix(seat.y, shot.oy, k);
+  }
+}
+
 function stepTrebuchet(world, t, dt) {
+  const { load, swing, reload } = C.TREBUCHET;
   t.t += dt;
-  if (t.state === 'load' && t.t >= C.TREBUCHET.load) [t.state, t.t] = ['swing', 0];
-  else if (t.state === 'swing' && t.t >= C.TREBUCHET.swing) {
+  // A nuked rider leaves an empty basket behind
+  if (t.rider && t.rider.state !== 'load') Object.assign(t, { rider: null, state: 'reload', t: 0 });
+  if (t.state === 'load' && t.t >= load) [t.state, t.t] = ['swing', 0];
+  if (t.rider) moveRider(world, t, dt);
+  if (t.state === 'swing' && t.t >= swing) {
     const { ox, oy, vx, vy } = t.shot;
     [t.rider.x, t.rider.y] = [ox, oy];
     // Launched dodos count their fall from the trebuchet's own ground
@@ -125,7 +180,7 @@ function stepTrebuchet(world, t, dt) {
     emit(world, 'launch', ox, oy, { id: t.rider.id });
     t.rider = null;
     [t.state, t.t] = ['reload', 0];
-  } else if (t.state === 'reload' && t.t >= C.TREBUCHET.reload) [t.state, t.t] = ['ready', 0];
+  } else if (t.state === 'reload' && t.t >= reload) [t.state, t.t] = ['ready', 0];
 }
 
 export function stepGadgets(world, dt) {
@@ -140,10 +195,6 @@ export function stepGadgets(world, dt) {
     }
     // Walkers queue politely while somebody else is in the basket
     d.waiting =
-      d.state === 'walk' &&
-      world.trebs.some((t) => {
-        const ahead = (basketX(t) - d.x) * d.dir;
-        return t.state !== 'ready' && Math.abs(t.y - d.y) < 30 && ahead > -4 && ahead < 34;
-      });
+      d.state === 'walk' && world.trebs.some((t) => t.state !== 'ready' && toBasket(t, d) !== null);
   }
 }

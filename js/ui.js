@@ -190,6 +190,10 @@ export function hud() {
     $('nuke').setAttribute('aria-pressed', game.nukeArmed);
     $('nuke').disabled = world.nuked;
   });
+  put('draft', !!game.draft, (v) => {
+    $('aim').hidden = !v;
+    $('tools').hidden = v;
+  });
   put('fast', game.fast, (v) => $('fast').setAttribute('aria-pressed', v));
   const halfPair = world.ports.some((p) => !p.pair);
   for (const b of $('tools').children) {

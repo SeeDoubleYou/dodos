@@ -34,6 +34,7 @@ body {
   touch-action: none;
 }
 button {
+  touch-action: manipulation; /* no zooming in on a quick second tap */
   font: inherit;
   color: var(--ink);
   background: var(--cream);
@@ -99,6 +100,23 @@ button:focus-visible {
 #tools button:disabled {
   opacity: 0.4;
   cursor: default;
+}
+#aim {
+  display: flex;
+  gap: 10px;
+  filter: var(--shadow);
+}
+#aim button {
+  min-height: 48px;
+  padding: 6px 20px 4px;
+  font-size: 20px;
+  font-weight: 800;
+}
+#aimBuild {
+  background: var(--gold);
+}
+#aimBuild:disabled {
+  opacity: 0.5;
 }
 #stats {
   margin-left: auto;

@@ -1,5 +1,5 @@
 import { STEP } from './config.js';
-import { pointerView, scrollKeys } from './game/controls.js';
+import { pointerView, holdInput } from './game/controls.js';
 import { checkEnd, openTitle, restartBackground } from './game/flow.js';
 import { game } from './game/state.js';
 import { outcome, stepWorld } from './game/world.js';
@@ -34,9 +34,9 @@ function idle(dt) {
 
 /** Advance the game and draw it. */
 function tick(dt) {
-  scrollKeys(dt);
+  holdInput(dt);
   if (game.state === 'play') {
-    pending += dt * (game.fast ? 3 : 1);
+    if (!game.draft) pending += dt * (game.fast ? 3 : 1);
     while (pending >= STEP && game.state === 'play') {
       pending -= STEP;
       stepWorld(game.world);
@@ -46,7 +46,7 @@ function tick(dt) {
   }
   if (inMenu()) idle(dt);
   updateMascot(game.state === 'title', dt);
-  draw(game.state === 'paused' ? 0 : dt, pointerView());
+  draw(game.state === 'paused' || game.draft ? 0 : dt, pointerView());
   hud();
 }
 

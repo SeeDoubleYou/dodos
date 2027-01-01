@@ -1,11 +1,14 @@
 import * as THREE from 'three';
 import { BREEDS, breedOf } from '../breeds.js';
+import { TREBUCHET } from '../config.js';
+import { clamp } from '../utils.js';
 import { COLORS as C, FLOCK } from './palette.js';
 import { Cutout, S, paper, sx, sy } from './paper.js';
 
 /** Dodos are paper puppets: a few cut-out parts on pivots. Units are pixels, feet at 0, 0. */
 const SCALE = 0.82;
 const LANE = 0.12; // where in the depth of the ground they walk
+const BASKET = -0.1; // and where they sit in a trebuchet, half hidden by the basket
 
 const TONGUE = '#ef7f93';
 
@@ -579,7 +582,12 @@ export class DodoView {
     const { p, root, breed, hx, hy } = this,
       a = t + this.phase,
       air = d.state === 'air',
-      panic = air || d.state === 'load' || d.state === 'drown' || d.state === 'port' || fused,
+      panic =
+        air ||
+        (d.state === 'load' && d.tilt !== 0) ||
+        d.state === 'drown' ||
+        d.state === 'port' ||
+        fused,
       job = d.state;
     root.visible =
       d.state !== 'pop' &&
@@ -678,8 +686,17 @@ export class DodoView {
       root.rotation.z = d.timer * 14;
       root.position.y += 0.5 * (1 - k);
     } else if (job === 'load') {
-      root.position.y += 0.1;
-      root.scale.y *= 0.8;
+      // A happy little hop, and then a seat behind the front of the basket
+      const k = Math.min(1, d.timer / TREBUCHET.hop),
+        sat = d.timer - TREBUCHET.hop;
+      root.rotation.z += d.tilt;
+      root.position.z += (BASKET - root.position.z) * clamp(k * 3 - 2, 0, 1);
+      if (k < 1) {
+        p.legFront.rotation.z = Math.sin(k * Math.PI) * 1.1;
+        p.legBack.rotation.z = -Math.sin(k * Math.PI) * 0.9;
+        p.wing.rotation.z = -1.2 + Math.sin(a * 30) * 0.5;
+        this.turn.rotation.z = Math.sin(k * Math.PI * 2) * 0.25 * d.dir;
+      } else root.scale.y *= 1 - 0.28 * Math.exp(-sat * 12) * Math.cos(sat * 30);
     }
   }
 }

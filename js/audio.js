@@ -191,6 +191,7 @@ export const audio = {
           vol: 0.25,
         });
       },
+      hop: () => this.tone(240, 0.18, { type: 'triangle', to: 560, vol: 0.2 }),
       port: () => this.tone(300, 0.35, { to: 1500, vol: 0.16 }),
       portOut: () => this.tone(1400, 0.3, { to: 320, vol: 0.13 }),
       creak: () => this.tone(95, 0.4, { type: 'sawtooth', to: 150, vol: 0.09 }),

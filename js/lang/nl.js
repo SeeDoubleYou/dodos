@@ -37,6 +37,8 @@ export default {
     inEgg: '{n} nog in het ei',
     eggEmpty: 'ei is leeg',
     toolLeft: '{name}, nog {n}',
+    build: 'Bouwen',
+    cancel: 'Annuleren',
     pause: 'Pauze',
     pauseTitle: 'Pauze (P)',
     fast: 'Snel',
@@ -80,7 +82,7 @@ export default {
     },
     treb: {
       name: 'Katapult',
-      text: 'Druk waar hij moet staan, sleep naar waar de dodo’s moeten landen en laat los.',
+      text: 'Druk waar hij moet staan, sleep naar waar de dodo’s moeten landen en laat los. Met je vinger: tik de plek aan, sleep het doelwit en druk op Bouwen.',
     },
     tramp: {
       name: 'Trampoline',
@@ -98,7 +100,7 @@ export default {
     music: 'muziek',
   },
   hints: {
-    trebReach: 'Te ver of te dichtbij. Sleep naar een plek binnen bereik.',
+    trebAim: 'Sleep het doelwit naar waar ze moeten landen. Druk dan op Bouwen.',
     trebGround: 'Een katapult heeft vlakke, vrije grond nodig.',
     portGround: 'Teleporters werken alleen op vlakke grond in een gestippeld gebied.',
     ground: 'Dat heeft vlakke, vrije grond nodig.',
