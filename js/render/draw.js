@@ -1,16 +1,25 @@
 import * as THREE from 'three';
-import { BOUNCE_HEIGHT, BOUNCE_SPEED, GRAVITY, TRAMPOLINE } from '../config.js';
+import {
+  BOUNCE_HEIGHT,
+  BOUNCE_SPEED,
+  GRAVITY,
+  SINK_TIME,
+  TARGET,
+  TRAMPOLINE,
+  TREBUCHET,
+} from '../config.js';
+import { trebuchetPose } from '../game/gadgets.js';
 import { Backdrop } from './backdrop.js';
 import { DodoView } from './dodo.js';
 import {
   buildEgg,
   buildHome,
   buildPort,
+  buildTarget,
   buildTramp,
   buildTreb,
-  buildZone,
   ghosts,
-  trebAngle,
+  poseTreb,
 } from './gadgets.js';
 import { COLORS } from './palette.js';
 import { Cutout, S, pixelGroup, sx, sy } from './paper.js';
@@ -37,8 +46,9 @@ marker.add(
     .path('M-9 -19L9 -19L0 -7Z', COLORS.gold, 5, 2)
     .mesh(),
 );
-marker.visible = false;
-scene.add(dots, marker);
+const target = buildTarget();
+target.visible = marker.visible = false;
+scene.add(dots, marker, target);
 
 function dispose(root) {
   root.traverse((o) => {
@@ -60,9 +70,8 @@ export function showWorld(world) {
   const root = new THREE.Group(),
     terrain = new TerrainView(world),
     backdrop = new Backdrop(world),
-    home = buildHome(world.level.home),
-    zones = (world.level.zones ?? []).map(buildZone);
-  root.add(backdrop.group, terrain.group, buildEgg(world.level.start), home, ...zones);
+    home = buildHome(world.level.home);
+  root.add(backdrop.group, terrain.group, buildEgg(world.level.start), home);
   scene.add(root);
   current = {
     world,
@@ -70,7 +79,6 @@ export function showWorld(world) {
     terrain,
     backdrop,
     home,
-    zones,
     dodos: new Map(),
     gadgets: new Map(),
     ghost: {},
@@ -97,6 +105,15 @@ function drawGadgets(world, dt) {
     v.swirl.rotation.z += dt * (live ? 3 : 0);
     v.scale.setScalar(S * (live || !p.pair ? 1 : 0.85));
   }
+  for (const p of world.sunk) {
+    const v = gadget(p, () => buildPort(undefined, p.exit)),
+      k = Math.min(1, p.t / SINK_TIME);
+    // It shrinks on the way, or it would come out below thin ground
+    v.visible = k < 1;
+    v.scale.setScalar(S * (1 - 0.5 * k * k));
+    v.position.set(sx(p.x), sy(p.y + 70 * k * k), -0.3);
+    v.rotation.z = Math.sin(k * 9) * 0.12 + k * 0.3;
+  }
   for (const t of world.tramps) {
     const v = gadget(t, () => buildTramp());
     v.position.z = 0.1;
@@ -105,7 +122,7 @@ function drawGadgets(world, dt) {
   for (const t of world.trebs) {
     const v = gadget(t, () => buildTreb(t.shot.dir));
     v.position.z = -0.1;
-    v.arm.rotation.z = trebAngle(t);
+    poseTreb(v, trebuchetPose(t));
   }
 }
 
@@ -128,6 +145,9 @@ function drawDots(path) {
 /** The see-through gadget under the pointer, and the path dodos would take. */
 function drawPreview(preview) {
   for (const k in current.ghost) current.ghost[k].visible = false;
+  target.visible = !!preview?.target;
+  if (target.visible)
+    target.position.set(sx(preview.target[0]), sy(preview.target[1] - TARGET), 0.7);
   if (!preview || !ghosts[preview.tool]) return drawDots(null);
   const { tool, spot, shot } = preview,
     g = (current.ghost[tool] ??= ghosts[tool]());
@@ -137,7 +157,7 @@ function drawPreview(preview) {
   g.scale.setScalar(S * (spot.ok ? 1 : 0.7));
   if (tool === 'treb') {
     g.children[0].scale.x = shot?.dir ?? 1;
-    g.arm.rotation.z = 0.86;
+    poseTreb(g, { angle: TREBUCHET.rest, tilt: 0 });
   }
   if (tool === 'tramp' && spot.ok) {
     const vy = -Math.sqrt(2 * GRAVITY * BOUNCE_HEIGHT);
@@ -152,12 +172,9 @@ export function draw(dt, ui = {}) {
   const { world } = current;
   clock += dt;
   moveCamera(dt || 0.016);
-  current.terrain.update();
+  current.terrain.update(clock);
   current.backdrop.update(clock, view.x);
   current.home.flag.rotation.y = Math.sin(clock * 3) * 0.35;
-  current.zones.forEach((z) => {
-    z.sheet.material.opacity = ui.tool === 'port' ? 0.4 + Math.sin(clock * 6) * 0.15 : 0.2;
-  });
   for (const d of world.dodos) {
     let v = current.dodos.get(d.id);
     if (!v) {

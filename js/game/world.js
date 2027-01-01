@@ -13,6 +13,7 @@ export function createWorld(level) {
     dodos: [],
     bricks: [],
     ports: [], // { x, y, pair, exit, uses }
+    sunk: [], // teleporters on their way down in the mud
     trebs: [],
     tramps: [],
     tools: { ...level.tools },

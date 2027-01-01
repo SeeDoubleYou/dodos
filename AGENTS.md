@@ -78,13 +78,14 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
   happened through `world.events`; `effects.js` turns those into sound and scraps.
 - The ground is a grid of densities, solid above 0.5. `carve` lowers them and
   records the area in `changes`, which the renderer uses to rebuild chunks.
-- Dodo states: `walk`, `air`, `dig`, `bash`, `build`, `block`, `load`, `port`, and
+- Dodo states: `walk`, `air`, `dig`, `bash`, `build`, `block`, `load`, `port`, `arrive`, and
   the final `home`, `splat`, `drown` and `pop` (nuked). In `air`, `from` is the height a fall is
   measured from. After a bounce that is the top of the bounce, so landing back at
   the trampoline's own level is deadly on purpose. After a launch it is the
   trebuchet's ground.
 - A teleporter pair costs one tool and two placements. It is one-way, and stops
-  after `portUses` dodos.
+  after `portUses` dodos. On `mud` it sinks (`world.sunk`, for show) and costs nothing.
+  Cover the easy spots of a level with mud, and leave a few dry ones that are traps.
 - localStorage keys start with `dodos.`: `unlocked`, `best`, `muted`, `music`.
 
 ## Adding or changing levels

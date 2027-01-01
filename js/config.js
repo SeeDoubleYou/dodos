@@ -15,17 +15,27 @@ export const BOUNCE_HEIGHT = 260;
 export const BOUNCE_SPEED = 150;
 export const TRAMPOLINE = { half: 48, h: 44 };
 export const TREBUCHET = {
-  basket: 74,
+  pivot: 116, // height of the axle
+  arm: 121, // from the axle to the middle of the basket
+  rest: 0.86, // arm angle with the basket down, in radians
+  thrown: -1.82,
   lift: 200,
-  load: 0.45,
+  hop: 0.4, // the jump into the basket, which starts `reach` pixels away from it
+  reach: 46,
+  load: 0.65, // the hop and a moment to sit down
   swing: 0.2,
   reload: 0.5,
+  near: 160,
   range: 950,
   arc: 130,
 };
 export const NUKE = { fuse: 1.6, apart: 0.12, crater: 40 };
 export const PORTAL_TIME = 0.35;
+export const MUD_DEPTH = 60;
+export const SINK_TIME = 1.3; // how long a teleporter takes to disappear in the mud
 export const RELEASE_EVERY = 1.5;
+
+export const TARGET = 42; // radius of the disc that marks where they land
 
 /** Toolbar order. Names and descriptions are in lang/. `on` says whether the tool is given to a dodo or placed on the ground. */
 export const TOOLS = [

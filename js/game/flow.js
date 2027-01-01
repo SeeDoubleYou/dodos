@@ -57,7 +57,7 @@ export function startLevel(i) {
   game.fast = false;
   disarm();
   showWorld(game.world);
-  game.tool = null;
+  game.tool = game.draft = null;
   buildTools(pickTool);
   setState('play');
   hint(levelTitle(i), 4);
@@ -65,6 +65,7 @@ export function startLevel(i) {
 export const restart = () => startLevel(game.level);
 
 export function pickTool(id) {
+  game.draft = null;
   if (id in game.world.level.tools) game.tool = game.tool === id ? null : id;
 }
 
@@ -81,6 +82,7 @@ export function pressNuke() {
     hint('');
     return nuke(game.world);
   }
+  game.draft = null;
   game.nukeArmed = true;
   armTimer = setTimeout(disarm, 3000);
 }

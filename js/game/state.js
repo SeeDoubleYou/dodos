@@ -4,6 +4,7 @@ export const game = {
   level: 0,
   world: null,
   tool: null,
+  draft: null, // touch: the trebuchet being aimed, { x, y, target: [x, y] }; time stands still
   fast: false,
   nukeArmed: false, // the first press arms, the second one fires
 };

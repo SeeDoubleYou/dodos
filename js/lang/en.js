@@ -37,6 +37,8 @@ export default {
     inEgg: '{n} still in the egg',
     eggEmpty: 'egg is empty',
     toolLeft: '{name}, {n} left',
+    build: 'Build',
+    cancel: 'Cancel',
     pause: 'Pause',
     pauseTitle: 'Pause (P)',
     fast: 'Fast',
@@ -73,11 +75,11 @@ export default {
     float: { name: 'Umbrella', text: 'Makes any fall safe for the dodo that holds it.' },
     port: {
       name: 'Teleporter pair',
-      text: 'Place the way in, then the way out. Works only inside the dashed areas, and wears out.',
+      text: 'Place the way in, then the way out. It sinks in mud, and it wears out.',
     },
     treb: {
       name: 'Trebuchet',
-      text: 'Press where it stands, drag to where the dodos should land, and let go.',
+      text: 'Press where it stands, drag to where the dodos should land, and let go. With a finger: tap the spot, drag the target and press Build.',
     },
     tramp: {
       name: 'Trampoline',
@@ -95,9 +97,10 @@ export default {
     music: 'music',
   },
   hints: {
-    trebReach: 'Too far, or too close. Drag to a spot within reach.',
+    trebAim: 'Drag the target to where they should land. Then press Build.',
     trebGround: 'A trebuchet needs flat, free ground.',
-    portGround: 'Teleporters only work on flat ground inside a dashed area.',
+    portMud: 'Glug. Mud does not hold a teleporter.',
+    portGround: 'A teleporter needs flat, free ground.',
     ground: 'That needs flat, free ground.',
     portOut: 'That is the way in. Now place the way out.',
     pickTool: 'Pick a tool below first, then click a dodo.',
@@ -136,6 +139,7 @@ export default {
       'I REGRET THIS!',
     ],
     splat: ['SPLAT!', 'FLOP!', 'OOF!', 'PANCAKE!'],
+    sink: ['BLORP!', 'GLOOP!', 'SQUELCH!'],
     drown: ['BLUB!', 'PLOP!', 'GLUG!'],
     pop: ['POP!', 'POOF!', 'KABLAM!', 'BYE!'],
     bounce: ['BOING!'],

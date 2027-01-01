@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assign, nuke } from '../js/game/dodo.js';
+import { aim, landing, place } from '../js/game/gadgets.js';
 import { createWorld, onlyBlockers, outcome, stepWorld } from '../js/game/world.js';
 import { LEVELS, levelByCode } from '../js/levels.js';
 
@@ -81,4 +82,74 @@ test('every level after the first has its own code', () => {
     assert.equal(levelByCode(` ${l.code.toLowerCase()} `), i + 1);
   });
   for (const wrong of ['', '  ', '123', 'LEMMING']) assert.equal(levelByCode(wrong), -1);
+});
+
+test('a trebuchet always gets a target on the ground and within reach', () => {
+  const world = createWorld(LEVELS[4]);
+  for (const [tx, ty] of [
+    [1400, 100],
+    [1400, 700],
+    [5000, 300],
+    [481, 590],
+    [-900, 200],
+    [760, 900],
+  ]) {
+    const [x, y] = landing(world, 480, tx, ty);
+    assert.ok(aim(480, 600, x, y), `no shot for ${tx}, ${ty}`);
+    assert.ok(y <= world.sea);
+  }
+  assert.deepEqual(landing(world, 480, 1400, 100), landing(world, 480, 1400, 700));
+});
+
+test('dodos hop into the basket, one at a time, and fly out of it', () => {
+  const world = createWorld(LEVELS[4]);
+  assert.ok(place(world, 'treb', 480, 590, [1400, 420]));
+  const seen = new Set();
+  let highest = 600;
+  run(world, 30, () => {
+    const riders = world.dodos.filter((d) => d.state === 'load');
+    assert.ok(riders.length <= 1);
+    for (const d of riders) {
+      seen.add(d.id);
+      highest = Math.min(highest, d.y);
+    }
+  });
+  assert.ok(seen.size > 10);
+  assert.ok(highest < 450, 'the basket lifts them');
+});
+
+test('a dodo that pops in the basket is gone for good', () => {
+  const world = createWorld(LEVELS[4]);
+  place(world, 'treb', 480, 590, [1400, 420]);
+  run(world, 30, () => {
+    if (!world.nuked && world.dodos[0]?.state === 'load') {
+      nuke(world);
+      world.dodos[0].fuse = 0.1;
+    }
+  });
+  assert.ok(world.nuked);
+  assert.equal(world.home + world.lost, world.dodos.length);
+});
+
+test('a teleporter sinks in mud for free, and stands anywhere else', () => {
+  const world = createWorld(LEVELS[5]);
+  assert.equal(place(world, 'port', 680, 550), false);
+  assert.equal(world.sunk.length, 1);
+  assert.equal(world.tools.port, 1);
+  assert.ok(place(world, 'port', 540, 550));
+  assert.equal(place(world, 'port', 1500, 550), false);
+  assert.ok(place(world, 'port', 1060, 180));
+  assert.equal(world.ports[0].pair, world.ports[1]);
+});
+
+test('level 6 has dry spots that are traps, and one more way home', () => {
+  const home = (from, to) => {
+    const world = createWorld(LEVELS[5]);
+    assert.ok(place(world, 'port', from, 550) && place(world, 'port', ...to));
+    run(world, 120);
+    return world.home;
+  };
+  assert.equal(home(540, [1060, 180]), 0); // too high
+  assert.equal(home(540, [2160, 550]), 0); // past the house, in the wrong direction
+  assert.equal(home(150, [2160, 550]), LEVELS[5].count); // the same, but on their way back
 });

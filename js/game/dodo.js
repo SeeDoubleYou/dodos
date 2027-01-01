@@ -28,7 +28,8 @@ const steelAhead = (world, dodo) =>
 export function canAssign(world, dodo, tool) {
   if (dodo.state === 'block' && tool === 'block') return true; // lets the crowd go again
   if (!world.tools[tool]) return false;
-  if (tool === 'float') return !dodo.umbrella && isActive(dodo) && dodo.state !== 'port';
+  if (tool === 'float')
+    return !dodo.umbrella && isActive(dodo) && !['port', 'arrive'].includes(dodo.state);
   if (!GROUND_JOBS.includes(dodo.state) || dodo.state === tool) return false;
   if (tool === 'bash') return bashable(world, dodo);
   if (tool === 'dig') return !world.terrain.isSteel(dodo.x, dodo.y + 6, 2);

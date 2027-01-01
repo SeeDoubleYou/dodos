@@ -20,16 +20,16 @@ goes extinct again.
 
 ## Tools
 
-| Key | Tool            | What it does                                                                                     |
-| --- | --------------- | ------------------------------------------------------------------------------------------------ |
-| 1   | Dig down        | Digs a shaft until there is air below                                                            |
-| 2   | Bash sideways   | Goes through a wall, head first                                                                  |
-| 3   | Build stairs    | Lays twelve steps upward                                                                         |
-| 4   | Block           | Turns everybody around. Click the blocker again to release it                                    |
-| 5   | Umbrella        | Makes any fall safe                                                                              |
-| 6   | Teleporter pair | Works only inside the dashed areas, and only for a limited number of dodos                       |
-| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. They will complain                   |
-| 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher |
+| Key | Tool            | What it does                                                                                      |
+| --- | --------------- | ------------------------------------------------------------------------------------------------- |
+| 1   | Dig down        | Digs a shaft until there is air below                                                             |
+| 2   | Bash sideways   | Goes through a wall, head first                                                                   |
+| 3   | Build stairs    | Lays twelve steps upward                                                                          |
+| 4   | Block           | Turns everybody around. Click the blocker again to release it                                     |
+| 5   | Umbrella        | Makes any fall safe                                                                               |
+| 6   | Teleporter pair | Stands on any flat ground except mud, where it sinks. Wears out after a number of dodos           |
+| 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. On touch: tap, drag the target, Build |
+| 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher  |
 
 Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. The sea cannot be swum.
 
