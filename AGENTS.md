@@ -91,7 +91,10 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 ## Adding or changing levels
 
 Add an entry to `LEVELS` with a unique `code` of letters only, and a solution at the same index in
-`tests/solutions.js`. The tests check that the solution wins and that doing
+`tests/solutions.js`. Its name goes in every file in `lang/`. The first levels are a tutorial: one
+`lessons` text each, shown at the start and in the pause menu, and together they need every tool.
+Later levels get no hints. Classic puzzle ideas from Lemmings are welcome, its layouts are not.
+The goal is about 100 levels of increasing difficulty. The tests check that the solution wins and that doing
 nothing loses. Falls over 190 pixels are deadly, steps up to 18 are walkable, and
 a trebuchet reaches 950.
 

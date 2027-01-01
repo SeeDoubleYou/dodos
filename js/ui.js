@@ -78,7 +78,7 @@ export function buildLevels(unlocked, best, onPick) {
       b.children[0].textContent = i + 1;
       b.children[1].textContent = t('levels')[i];
       b.children[2].textContent = saved
-        ? t('levelList.best', { home: saved, count: l.count })
+        ? t('levelList.best', { home: Math.min(saved, l.count), count: l.count })
         : i > unlocked
           ? t('levelList.locked')
           : '';
@@ -108,12 +108,19 @@ export function showCodeForm(open) {
 }
 export const codeNote = (text) => ($('codeNote').textContent = text);
 
-/** The panel of the pause menu and the end of a level. They share only the large button. */
-export function showPanel({ title, text, main, retry = true, code = '' }) {
+/**
+ * The panel of the pause menu and the end of a level. They share only the large button.
+ * `codeFor` is the index of the level to show the code of.
+ */
+export function showPanel({ title, text, main, retry = true, codeFor }) {
   const paused = game.state === 'paused';
   $('panel').classList.toggle('paused', paused);
-  $('panelCode').hidden = !code;
-  $('panelCode').lastElementChild.textContent = code;
+  $('panelCode').hidden = !codeFor;
+  if (codeFor) {
+    const [label, code] = $('panelCode').children;
+    label.textContent = t('end.code', { n: codeFor + 1 });
+    code.textContent = LEVELS[codeFor].code;
+  }
   $('panelTools').hidden = $('panelQuit').hidden = !paused;
   $('panelMenu').hidden = paused;
   $('panelTitle').textContent = title;

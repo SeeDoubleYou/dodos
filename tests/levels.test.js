@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { TOOLS } from '../js/config.js';
 import { assign } from '../js/game/dodo.js';
 import { place } from '../js/game/gadgets.js';
 import { createWorld, outcome, stepWorld } from '../js/game/world.js';
@@ -27,6 +28,13 @@ export function play(level, steps = []) {
   }
   return { world, todo };
 }
+
+test('the levels with a lesson need every tool', () => {
+  const used = SOLUTIONS.slice(0, en.lessons.length).flatMap((steps) =>
+    steps.map((s) => s.tool ?? s.place[0]),
+  );
+  assert.deepEqual([...new Set(used)].sort(), TOOLS.map(({ id }) => id).sort());
+});
 
 LEVELS.forEach((level, i) => {
   test(`level ${i + 1} "${en.levels[i]}" can be finished`, () => {

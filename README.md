@@ -11,7 +11,7 @@ goes extinct again.
 
 ## Features
 
-- Eight handmade levels in a world of cut paper
+- Eighteen handmade levels in a world of cut paper: eight lessons, and ten where you are on your own
 - Ground you can dig and bash through, in any direction the dodos happen to face
 - A code for every level you reach, to continue on another device
 - Eight breeds of paper dodo in six loud plumages, none of them bright

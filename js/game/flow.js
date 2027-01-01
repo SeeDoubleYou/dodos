@@ -17,6 +17,14 @@ import { nuke } from './dodo.js';
 import { game } from './state.js';
 import { createWorld, onlyBlockers, outcome } from './world.js';
 
+/** Index of the furthest open level. A won last level opens new ones once they are added. */
+function furthest() {
+  const best = store.get('best', {});
+  let i = store.get('unlocked', 0);
+  while (i in best && i < LEVELS.length - 1) i++;
+  return i;
+}
+
 /** A fresh flock wanders about behind the menus. */
 export function restartBackground() {
   game.world = createWorld(LEVELS[game.level]);
@@ -29,18 +37,18 @@ function openMenu(state) {
   setState(state);
 }
 export function openTitle() {
-  buildMenu(store.get('unlocked', 0));
+  buildMenu(furthest());
   openMenu('title');
 }
 export function openLevels() {
-  const unlocked = store.get('unlocked', 0);
+  const unlocked = furthest();
   buildMenu(unlocked);
   buildLevels(unlocked, store.get('best', {}), startLevel);
   openMenu('levels');
 }
-export const continueGame = () => startLevel(store.get('unlocked', 0));
+export const continueGame = () => startLevel(furthest());
 
-const unlock = (i) => store.set('unlocked', Math.max(store.get('unlocked', 0), i));
+const unlock = (i) => store.set('unlocked', Math.max(furthest(), i));
 
 /** Continue with a code from another device. */
 export function enterCode(text) {
@@ -60,7 +68,8 @@ export function startLevel(i) {
   game.tool = game.draft = null;
   buildTools(pickTool);
   setState('play');
-  hint(levelTitle(i), 4);
+  const lesson = t('lessons')[i];
+  hint(lesson ? `${levelTitle(i)}\n${lesson}` : levelTitle(i), lesson ? 20 : 4);
 }
 export const restart = () => startLevel(game.level);
 
@@ -96,7 +105,11 @@ function hintBlockers() {
 }
 
 const showPauseMenu = () =>
-  showPanel({ title: t('pause.title'), text: t('pause.text'), main: t('pause.continue') });
+  showPanel({
+    title: t('pause.title'),
+    text: t('lessons')[game.level] ?? t('pause.text'),
+    main: t('pause.continue'),
+  });
 
 export function togglePause() {
   if (game.state === 'play') {
@@ -114,6 +127,7 @@ export function checkEnd() {
   const { count, need } = world.level,
     won = result === 'won',
     last = level === LEVELS.length - 1,
+    graduated = won && level === t('lessons').length - 1,
     best = store.get('best', {});
   if (won) {
     unlock(Math.min(level + 1, LEVELS.length - 1));
@@ -124,13 +138,19 @@ export function checkEnd() {
   hint('');
   setState('done');
   const titles = t(won ? 'end.wins' : 'end.losses'),
-    note = won ? (last ? t('end.last') : '') : t('end.needed', { need });
+    note = won
+      ? (last && t('end.last')) || (graduated && t('end.graduated')) || ''
+      : t('end.needed', { need });
   showPanel({
-    title: world.home === count ? t('end.all') : titles[level % titles.length],
+    title: graduated
+      ? t('end.graduate')
+      : world.home === count
+        ? t('end.all')
+        : titles[level % titles.length],
     text: `${t('end.home', { home: world.home, count })} ${note}`,
     main: t(won ? (last ? 'title.levels' : 'end.next') : 'end.retry'),
     retry: won,
-    code: won && !last ? LEVELS[level + 1].code : '',
+    codeFor: won && !last ? level + 1 : 0,
   });
 }
 
@@ -144,7 +164,7 @@ export function panelMain() {
 
 /** Texts that were put on the page by hand have to be put there again. */
 onLanguage(() => {
-  if (game.state === 'title') return buildMenu(store.get('unlocked', 0));
+  if (game.state === 'title') return buildMenu(furthest());
   hint('');
   buildTools(pickTool);
   if (game.state === 'paused') showPauseMenu();
