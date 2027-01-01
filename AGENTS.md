@@ -85,6 +85,8 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
   trebuchet's ground.
 - A teleporter pair costs one tool and two placements. It is one-way, and stops
   after `portUses` dodos. On `mud` it sinks (`world.sunk`, for show) and costs nothing.
+  It does not hold on ground that somebody made either (`loose`: tunnels, craters, stairs), or a dug
+  hole would be a way around the mud.
   Cover the easy spots of a level with mud, and leave a few dry ones that are traps.
 - `umbrella`, `climber` and `bomber` are traits a dodo keeps while it does something else. `fuse`
   counts down to a `pop`, for a bomber and for the nuke.

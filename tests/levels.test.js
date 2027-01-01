@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { TOOLS } from '../js/config.js';
 import { assign } from '../js/game/dodo.js';
-import { place } from '../js/game/gadgets.js';
+import { place, spot } from '../js/game/gadgets.js';
 import { createWorld, outcome, stepWorld } from '../js/game/world.js';
 import en from '../js/lang/en.js';
 import { LEVELS } from '../js/levels.js';
@@ -60,6 +60,30 @@ for (const [from, to] of [
       }
     }
   });
+
+/** Every place where a teleporter holds before anybody has touched the ground. */
+function dry(world) {
+  const found = [];
+  for (let x = 40; x < world.level.w; x += 20)
+    for (let y = 30; y < world.sea; y += 20) {
+      const s = spot(world, 'port', x, y);
+      if (s.ok && !found.some((o) => o.x === s.x && o.y === s.y)) found.push(s);
+    }
+  return found;
+}
+LEVELS.forEach((level, i) => {
+  if (!level.tools.port) return;
+  test(`level ${i + 1}: no teleporter leads straight home`, () => {
+    for (const { x, y } of dry(createWorld(level)))
+      for (const dir of [-1, 1]) {
+        const world = createWorld({ ...level, count: 1, start: [x, y] });
+        while (!world.dodos.length) stepWorld(world);
+        Object.assign(world.dodos[0], { y, dir });
+        while (!outcome(world) && world.clock < 90) stepWorld(world);
+        assert.equal(world.home, 0, `walks home from ${x}, ${y}`);
+      }
+  });
+});
 
 LEVELS.forEach((level, i) => {
   test(`level ${i + 1} "${en.levels[i]}" can be finished`, () => {

@@ -27,12 +27,13 @@ export function landing(world, x, tx, ty) {
 }
 
 const level = (world, x, y, half) =>
-  [-half, half].every((o) => {
-    const g = groundBelow(world, x + o, y - 14, 28);
-    return g !== null;
-  });
+  [-half, half].every((o) => groundBelow(world, x + o, y - 14, 28) !== null);
 
-/** Where a gadget would stand for a pointer position. `ok` is false where it does not fit, or sinks in `mud`. */
+/** Whether somebody made this floor: a tunnel, a crater or stairs. Only the ground itself holds a teleporter. */
+const isLoose = ({ terrain }, x, y, half) =>
+  !terrain.wasSolid(x, y + 6) || [-half, 0, half].some((o) => terrain.wasSolid(x + o, y - 20));
+
+/** Where a gadget would stand for a pointer position. `ok` is false where it does not fit, sinks in `mud`, or is `loose`. */
 export function spot(world, tool, x, y) {
   const g = groundBelow(world, x, y - 30, 260);
   if (g === null) return { x, y, ok: false };
@@ -40,8 +41,9 @@ export function spot(world, tool, x, y) {
     gadgets = [...world.ports, ...world.trebs, ...world.tramps],
     crowded = gadgets.some((o) => Math.abs(o.x - x) < 80 && Math.abs(o.y - g) < 60);
   const fits = g < world.sea && level(world, x, g, half) && !crowded,
-    mud = fits && tool === 'port' && world.terrain.isMud(x, g, half);
-  return { x, y: g, ok: fits && !mud, mud };
+    mud = fits && tool === 'port' && world.terrain.isMud(x, g, half),
+    loose = fits && tool === 'port' && !mud && isLoose(world, x, g, half);
+  return { x, y: g, ok: fits && !mud && !loose, mud, loose };
 }
 
 /** Place a gadget. The trebuchet also needs a landing target. */

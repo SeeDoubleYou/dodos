@@ -111,7 +111,7 @@ export default {
     float: { name: 'Paraplu', text: 'Maakt elke val veilig voor de dodo die hem vasthoudt.' },
     port: {
       name: 'Teleporters',
-      text: 'Plaats eerst de ingang, dan de uitgang. Zakt weg in modder en raakt op.',
+      text: 'Plaats eerst de ingang, dan de uitgang. Wil echte grond, geen modder, tunnel of trap, en raakt op.',
     },
     treb: {
       name: 'Katapult',
@@ -148,6 +148,7 @@ export default {
     trebAim: 'Sleep het doelwit naar waar ze moeten landen. Druk dan op Bouwen.',
     trebGround: 'Een katapult heeft vlakke, vrije grond nodig.',
     portMud: 'Gloek. Modder houdt geen teleporter.',
+    portLoose: 'Kruimel. Een teleporter wil echte grond, geen tunnel of trap.',
     portGround: 'Een teleporter heeft vlakke, vrije grond nodig.',
     ground: 'Dat heeft vlakke, vrije grond nodig.',
     portOut: 'Dat is de ingang. Plaats nu de uitgang.',

@@ -27,7 +27,7 @@ goes extinct again.
 | 3   | Build stairs    | Lays twelve steps upward                                                                          |
 | 4   | Block           | Turns everybody around. Click the blocker again to release it                                     |
 | 5   | Umbrella        | Makes any fall safe                                                                               |
-| 6   | Teleporter pair | Stands on any flat ground except mud, where it sinks. Wears out after a number of dodos           |
+| 6   | Teleporter pair | Stands on any flat ground except mud, tunnels and stairs. Wears out after a number of dodos       |
 | 7   | Trebuchet       | Press where it stands, drag to where the dodos should land. On touch: tap, drag the target, Build |
 | 8   | Trampoline      | Softens a deadly fall and throws the dodo up again, so it only helps if the next ledge is higher  |
 | 9   | Climb walls     | Goes up any wall, steel too. An overhang sends the dodo back down                                 |

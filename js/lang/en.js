@@ -108,7 +108,7 @@ export default {
     float: { name: 'Umbrella', text: 'Makes any fall safe for the dodo that holds it.' },
     port: {
       name: 'Teleporter pair',
-      text: 'Place the way in, then the way out. It sinks in mud, and it wears out.',
+      text: 'Place the way in, then the way out. It needs real ground, not mud, tunnels or stairs, and it wears out.',
     },
     treb: {
       name: 'Trebuchet',
@@ -145,6 +145,7 @@ export default {
     trebAim: 'Drag the target to where they should land. Then press Build.',
     trebGround: 'A trebuchet needs flat, free ground.',
     portMud: 'Glug. Mud does not hold a teleporter.',
+    portLoose: 'Crumble. A teleporter needs real ground, not a tunnel or stairs.',
     portGround: 'A teleporter needs flat, free ground.',
     ground: 'That needs flat, free ground.',
     portOut: 'That is the way in. Now place the way out.',
