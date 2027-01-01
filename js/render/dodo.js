@@ -603,11 +603,14 @@ export class DodoView {
     this.turn.scale.x = Math.abs(this.flip) < 0.08 ? 0.08 : this.flip;
     this.front.visible = job === 'block';
     this.side.visible = job !== 'block';
-    p.helmet.visible = job === 'dig' || job === 'bash';
-    p.shovel.visible = job === 'dig';
+    p.helmet.visible = !!d.climber || ['dig', 'bash', 'mine'].includes(job);
+    p.shovel.visible = job === 'dig' || job === 'mine';
+    p.shovel.rotation.z = 0;
     p.plank.visible = job === 'build';
     p.umbrella.visible =
-      !!d.umbrella && (d.floating || !air) && !['splat', 'home', 'dig', 'bash'].includes(job);
+      !!d.umbrella &&
+      (d.floating || !air) &&
+      !['splat', 'home', 'dig', 'bash', 'mine', 'climb'].includes(job);
     p.umbrella.scale.setScalar(d.floating ? 1 : 0.55);
     p.umbrella.rotation.z = d.floating ? Math.sin(a * 3) * 0.08 : 0.5;
     const wide = panic ? 1.3 : 1,
@@ -658,6 +661,20 @@ export class DodoView {
       p.shovel.position.y = 56 + k * 6;
       p.wing.rotation.z = -0.3 + k * 0.3;
       this.headPivot.rotation.z = -0.15 + k * 0.08;
+    } else if (job === 'mine') {
+      const k = Math.sin((d.timer / 0.32) * Math.PI * 2);
+      p.shovel.rotation.z = 0.7 + k * 0.4;
+      p.shovel.position.y = 52 + k * 5;
+      p.wing.rotation.z = -0.4 + k * 0.3;
+      this.turn.rotation.z = -0.35 * d.dir;
+    } else if (job === 'climb') {
+      // Flat against the wall, beak up, paddling with everything it has
+      const k = Math.sin(a * 16);
+      root.rotation.z += 1.15 * d.dir;
+      root.position.x += 0.05 * d.dir;
+      p.legFront.rotation.z = k * 0.9;
+      p.legBack.rotation.z = -k * 0.9;
+      p.wing.rotation.z = -0.9 + k * 0.6;
     } else if (job === 'bash') {
       // No tool needed when you have a head
       const k = Math.max(0, Math.sin((d.timer / 0.32) * Math.PI * 2));

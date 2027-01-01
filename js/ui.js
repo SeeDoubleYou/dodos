@@ -1,7 +1,8 @@
+import { audio } from './audio.js';
 import { TOOLS } from './config.js';
 import { game } from './game/state.js';
-import { t } from './i18n.js';
-import { ICONS } from './icons.js';
+import { onLanguage, t } from './i18n.js';
+import { ICONS, SOUND_ICONS } from './icons.js';
 import { LEVELS } from './levels.js';
 import { toScreen } from './render/stage.js';
 import { $, pick, rand } from './utils.js';
@@ -28,6 +29,7 @@ function shout(text, x, y) {
   $('shouts').append(s);
   setTimeout(() => s.remove(), 1100);
 }
+export const shoutText = shout;
 /** A random shout of a kind from `shouts` in lang/. */
 export const shoutOut = (kind, x, y) => shout(pick(t(`shouts.${kind}`)), x, y);
 
@@ -49,15 +51,17 @@ export function setState(state) {
   $('hud').hidden = inMenu();
   $('panel').hidden = state !== 'paused' && state !== 'done';
   $('toolHelp').hidden = true;
-  $('languages').hidden = state !== 'title' && state !== 'paused';
+  $('options').hidden = state !== 'title' && state !== 'paused';
+  $('soundOptions').hidden = state === 'paused'; // the pause menu has its own
 }
 
 export function buildTools(onPick) {
   const { tools } = LEVELS[game.level];
+  $('hud').classList.toggle('many', Object.keys(tools).length > 7);
   $('tools').replaceChildren(
     ...TOOLS.filter(({ id }) => tools[id]).map((tool) => {
       const b = document.createElement('button'),
-        key = TOOLS.indexOf(tool) + 1;
+        { key } = tool;
       b.dataset.tool = tool.id;
       b.title = `${t(`tools.${tool.id}.name`)} (${key})`;
       b.innerHTML = `${ICONS[tool.id]}<kbd>${key}</kbd><span></span>`;
@@ -78,7 +82,7 @@ export function buildLevels(unlocked, best, onPick) {
       b.children[0].textContent = i + 1;
       b.children[1].textContent = t('levels')[i];
       b.children[2].textContent = saved
-        ? t('levelList.best', { home: saved, count: l.count })
+        ? t('levelList.best', { home: Math.min(saved, l.count), count: l.count })
         : i > unlocked
           ? t('levelList.locked')
           : '';
@@ -108,13 +112,20 @@ export function showCodeForm(open) {
 }
 export const codeNote = (text) => ($('codeNote').textContent = text);
 
-/** The panel of the pause menu and the end of a level. They share only the large button. */
-export function showPanel({ title, text, main, retry = true, code = '' }) {
+/**
+ * The panel of the pause menu and the end of a level. They share only the large button.
+ * `codeFor` is the index of the level to show the code of.
+ */
+export function showPanel({ title, text, main, retry = true, codeFor }) {
   const paused = game.state === 'paused';
   $('panel').classList.toggle('paused', paused);
-  $('panelCode').hidden = !code;
-  $('panelCode').lastElementChild.textContent = code;
-  $('panelTools').hidden = $('panelQuit').hidden = !paused;
+  $('panelCode').hidden = !codeFor;
+  if (codeFor) {
+    const [label, code] = $('panelCode').children;
+    label.textContent = t('end.code', { n: codeFor + 1 });
+    code.textContent = LEVELS[codeFor].code;
+  }
+  $('panelTools').hidden = $('panelQuit').hidden = $('panelSound').hidden = !paused;
   $('panelMenu').hidden = paused;
   $('panelTitle').textContent = title;
   $('panelText').textContent = text;
@@ -123,8 +134,28 @@ export function showPanel({ title, text, main, retry = true, code = '' }) {
   $('panelMain').focus({ preventScroll: true });
 }
 
+/** The music and sound switches, on the title screen and in the pause menu. */
+function showSound() {
+  for (const b of document.querySelectorAll('[data-sound]')) {
+    const part = b.dataset.sound,
+      on = audio.on[part],
+      text = document.createElement('span');
+    text.textContent = t(`sound.${part}${on ? 'On' : 'Off'}`);
+    b.innerHTML = SOUND_ICONS[part];
+    b.append(text);
+    b.title = text.textContent;
+    b.setAttribute('aria-pressed', on);
+  }
+}
+export function switchSound(part) {
+  audio.toggle(part);
+  showSound();
+}
+showSound();
+onLanguage(showSound);
+
 const KEY_HELP = [
-  ['1-8', 'tool'],
+  ['1-0, -', 'tool'],
   ['← →', 'look'],
   ['P', 'pause'],
   ['F', 'fast'],
@@ -135,13 +166,13 @@ const KEY_HELP = [
 ];
 /** What every tool and key does, on top of the pause menu. */
 export function showToolHelp(open) {
-  $('panel').hidden = $('languages').hidden = open;
+  $('panel').hidden = $('options').hidden = open;
   $('toolHelp').hidden = !open;
   if (!open) return $('panelTools').focus({ preventScroll: true });
   $('toolList').replaceChildren(
-    ...TOOLS.map(({ id }, i) => {
+    ...TOOLS.map(({ id, key }) => {
       const li = document.createElement('li');
-      li.innerHTML = `${ICONS[id]}<div><b></b> <kbd>${i + 1}</kbd><p></p></div>`;
+      li.innerHTML = `${ICONS[id]}<div><b></b> <kbd>${key}</kbd><p></p></div>`;
       li.querySelector('b').textContent = t(`tools.${id}.name`);
       li.querySelector('p').textContent = t(`tools.${id}.text`);
       return li;

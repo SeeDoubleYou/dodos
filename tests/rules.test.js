@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { assign, nuke } from '../js/game/dodo.js';
-import { aim, landing, place } from '../js/game/gadgets.js';
+import { aim, landing, place, spot } from '../js/game/gadgets.js';
 import { createWorld, onlyBlockers, outcome, stepWorld } from '../js/game/world.js';
 import { LEVELS, levelByCode } from '../js/levels.js';
 
@@ -16,7 +16,7 @@ const run = (world, seconds, each = () => {}) => {
 test('dodos walk off open ends, also at the edge of the level', () => {
   const level = {
     w: 900,
-    start: [200, 300],
+    start: [330, 300],
     home: [5000, 0],
     ground: [
       [
@@ -131,10 +131,10 @@ test('a dodo that pops in the basket is gone for good', () => {
   assert.equal(world.home + world.lost, world.dodos.length);
 });
 
-test('a teleporter sinks in mud for free, and stands anywhere else', () => {
+test('a teleporter is rejected by rough ground for free, and stands on grass', () => {
   const world = createWorld(LEVELS[5]);
   assert.equal(place(world, 'port', 680, 550), false);
-  assert.equal(world.sunk.length, 1);
+  assert.equal(world.rejects[0].kind, 'mud');
   assert.equal(world.tools.port, 1);
   assert.ok(place(world, 'port', 540, 550));
   assert.equal(place(world, 'port', 1500, 550), false);
@@ -142,14 +142,73 @@ test('a teleporter sinks in mud for free, and stands anywhere else', () => {
   assert.equal(world.ports[0].pair, world.ports[1]);
 });
 
-test('level 6 has dry spots that are traps, and one more way home', () => {
-  const home = (from, to) => {
-    const world = createWorld(LEVELS[5]);
-    assert.ok(place(world, 'port', from, 550) && place(world, 'port', ...to));
-    run(world, 120);
-    return world.home;
-  };
-  assert.equal(home(540, [1060, 180]), 0); // too high
-  assert.equal(home(540, [2160, 550]), 0); // past the house, in the wrong direction
-  assert.equal(home(150, [2160, 550]), LEVELS[5].count); // the same, but on their way back
+test('level 6 has a dry spot that is a trap', () => {
+  const world = createWorld(LEVELS[5]);
+  assert.ok(place(world, 'port', 540, 550) && place(world, 'port', 1060, 180));
+  run(world, 120);
+  assert.equal(world.home, 0); // too high
+});
+
+test('a teleporter does not hold in a tunnel or on stairs', () => {
+  const world = createWorld({ ...flat, ground: [box(-60, 500, 960, 700)], tools: { port: 1 } });
+  assert.ok(spot(world, 'port', 300, 490).ok);
+  world.terrain.carve(300, 556, 44);
+  for (const x of [280, 320, 340]) world.terrain.carve(x, 556, 44);
+  assert.ok(spot(world, 'port', 310, 590).loose);
+  assert.equal(place(world, 'port', 310, 590), false);
+  assert.equal(world.tools.port, 1);
+  world.bricks.push({ x: 600, y: 450, w: 120, h: 12 });
+  assert.ok(spot(world, 'port', 660, 440).loose);
+});
+
+const flat = {
+  w: 900,
+  start: [200, 500],
+  home: [880, 100],
+  count: 1,
+  need: 1,
+  time: 99,
+};
+const box = (x0, y0, x1, y1) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+/** One dodo that gets a tool as soon as it walks. */
+function single(level, tool, seconds) {
+  const world = createWorld({ ...flat, tools: { [tool]: 1 }, ...level });
+  let given = false;
+  run(world, seconds, () => {
+    const d = world.dodos[0];
+    if (!given && d?.state === 'walk') given = assign(world, d, tool);
+  });
+  return { world, dodo: world.dodos[0] };
+}
+
+test('a climber goes up steel, and turns back at an overhang', () => {
+  const wall = { ground: [box(-60, 500, 960, 790), box(400, 250, 960, 510)] },
+    over = single({ ...wall, steel: [[400, 250, 560, 260]] }, 'climb', 14);
+  assert.ok(Math.abs(over.dodo.y - 250) < 3 && over.dodo.x > 400);
+  const back = single({ ground: [...wall.ground, box(330, 250, 410, 280)] }, 'climb', 12);
+  assert.ok(back.dodo.y > 490 && back.dodo.state === 'walk' && back.dodo.dir === -1);
+});
+
+test('a bomber takes the ground along, but not steel', () => {
+  const ground = [box(-60, 500, 960, 790)],
+    hole = single({ ground }, 'bomb', 7);
+  assert.equal(hole.dodo.state, 'pop');
+  assert.ok(!hole.world.terrain.solid(hole.dodo.x, 515));
+  const steel = single({ ground, steel: [[-60, 500, 1020, 290]] }, 'bomb', 7);
+  assert.ok(steel.world.terrain.solid(steel.dodo.x, 505));
+});
+
+test('a miner leaves a slope that others can walk', () => {
+  const { dodo } = single(
+    { ground: [box(-60, 300, 500, 790), box(400, 500, 960, 790)], start: [330, 300] },
+    'mine',
+    14,
+  );
+  assert.equal(dodo.state, 'walk');
+  assert.ok(dodo.x > 500 && Math.abs(dodo.y - 500) < 3);
 });

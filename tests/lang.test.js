@@ -20,6 +20,7 @@ test('Dutch has the same texts as English', () => {
 for (const [name, texts] of Object.entries({ en, nl }))
   test(`${name} names every level and explains every tool`, () => {
     assert.equal(texts.levels.length, LEVELS.length);
+    assert.equal(texts.lessons.length, 8);
     assert.deepEqual(Object.keys(texts.tools).sort(), TOOLS.map(({ id }) => id).sort());
   });
 

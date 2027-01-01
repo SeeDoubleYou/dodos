@@ -5,6 +5,8 @@ import { clamp, pick, rand, store } from './utils.js';
 const VOICES = ['squeaky', 'dopey'];
 const WORDS = ['okay', 'huh', 'whoa', 'yippee', 'oof', 'bwak', 'uhoh'];
 
+const VOLUME = { music: 0.3, sounds: 0.7 };
+
 // Fetched right away, because the first word may be asked for with the first click
 const recordings = VOICES.flatMap((voice) =>
   WORDS.map((word) => {
@@ -18,8 +20,8 @@ const recordings = VOICES.flatMap((voice) =>
 /** Music, effects, and a flock of birds with very small vocabularies. */
 export const audio = {
   ctx: null,
-  muted: store.get('muted', false),
-  musicOn: store.get('music', true),
+  /** What the player wants to hear: `music`, and `sounds` for the dodos and everything they do. */
+  on: { music: store.get('music', true), sounds: store.get('sounds', true) },
   beat: 0,
   next: 0,
   speaking: [],
@@ -32,13 +34,13 @@ export const audio = {
     if (!AC) return;
     const x = (this.ctx = new AC());
     this.master = x.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.8;
+    this.master.gain.value = 0.8;
     this.master.connect(x.createDynamicsCompressor()).connect(x.destination);
     this.fx = x.createGain();
-    this.fx.gain.value = 0.7;
+    this.fx.gain.value = this.on.sounds ? VOLUME.sounds : 0;
     this.fx.connect(this.master);
     this.music = x.createGain();
-    this.music.gain.value = this.musicOn ? 0.3 : 0;
+    this.music.gain.value = this.on.music ? VOLUME.music : 0;
     this.music.connect(this.master);
     this.noiseBuffer = x.createBuffer(1, x.sampleRate, x.sampleRate);
     const d = this.noiseBuffer.getChannelData(0);
@@ -47,15 +49,12 @@ export const audio = {
     this.next = x.currentTime + 0.1;
     setInterval(() => this.schedule(), 50);
   },
-  toggleMute() {
-    this.muted = !this.muted;
-    store.set('muted', this.muted);
-    if (this.ctx) this.master.gain.value = this.muted ? 0 : 0.8;
-  },
-  toggleMusic() {
-    this.musicOn = !this.musicOn;
-    store.set('music', this.musicOn);
-    if (this.ctx) this.music.gain.value = this.musicOn ? 0.3 : 0;
+  toggle(part) {
+    const on = (this.on[part] = !this.on[part]);
+    store.set(part, on);
+    if (!this.ctx) return;
+    const bus = part === 'music' ? this.music : this.fx;
+    bus.gain.value = on ? VOLUME[part] : 0;
   },
 
   tone(f, dur, { type = 'sine', vol = 0.2, to, at = 0, bus = this.fx } = {}) {
@@ -133,7 +132,7 @@ export const audio = {
   },
 
   /** Sounds for the events of the game rules. */
-  play({ type, step = 0, tool, id }) {
+  play({ type, step = 0, tool, id, kind }) {
     if (!this.ctx) return;
     const f = pick([1, 1.12, 1.25]);
     const sounds = {
@@ -196,14 +195,32 @@ export const audio = {
       portOut: () => this.tone(1400, 0.3, { to: 320, vol: 0.13 }),
       creak: () => this.tone(95, 0.4, { type: 'sawtooth', to: 150, vol: 0.09 }),
       bonk: () => this.tone(230, 0.12, { type: 'square', to: 120, vol: 0.14 }),
-      sink: () =>
-        [0, 0.16, 0.34, 0.6].forEach((d, i) =>
-          this.tone(300 - i * 55, 0.14, {
-            to: 130 - i * 18,
-            vol: 0.2,
-            at: this.ctx.currentTime + d,
-          }),
-        ),
+      reject: () =>
+        ({
+          mud: () =>
+            [0, 0.16, 0.34, 0.6].forEach((d, i) =>
+              this.tone(300 - i * 55, 0.14, {
+                to: 130 - i * 18,
+                vol: 0.2,
+                at: this.ctx.currentTime + d,
+              }),
+            ),
+          ice: () => this.tone(1250, 0.55, { to: 260, vol: 0.14 }),
+          brambles: () => {
+            this.noise(0.08, { vol: 0.35, cut: 2600 });
+            this.tone(520, 0.6, { type: 'sawtooth', to: 110, vol: 0.06 });
+          },
+          mushrooms: () =>
+            [0, 0.3, 0.58].forEach((d, i) =>
+              this.tone(170 + i * 60, 0.2, {
+                type: 'triangle',
+                to: 420 + i * 90,
+                vol: 0.25 - i * 0.05,
+                at: this.ctx.currentTime + d,
+              }),
+            ),
+        })[kind](),
+      tick: () => this.tone(880, 0.07, { type: 'square', vol: 0.1 }),
       nope: () => this.tone(170, 0.16, { type: 'square', to: 140, vol: 0.1 }),
       won: () =>
         [392, 523, 659, 784, 1047].forEach((n, i) =>

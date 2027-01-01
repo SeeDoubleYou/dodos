@@ -3,7 +3,7 @@ import {
   BOUNCE_HEIGHT,
   BOUNCE_SPEED,
   GRAVITY,
-  SINK_TIME,
+  REJECT_TIME,
   TARGET,
   TRAMPOLINE,
   TREBUCHET,
@@ -21,10 +21,10 @@ import {
   ghosts,
   poseTreb,
 } from './gadgets.js';
-import { COLORS } from './palette.js';
+import { COLORS, THEMES } from './palette.js';
 import { Cutout, S, pixelGroup, sx, sy } from './paper.js';
 import { scraps, updateScraps } from './particles.js';
-import { camera, moveCamera, renderer, scene, scrollTo, view } from './stage.js';
+import { camera, moveCamera, renderer, scene, scrollTo, setTheme, view } from './stage.js';
 import { TerrainView } from './terrain.js';
 
 let current = null; // scene objects of the level on screen
@@ -67,11 +67,13 @@ export function showWorld(world) {
     current.dodos.forEach((v) => v.root.removeFromParent());
     dispose(current.root);
   }
-  const root = new THREE.Group(),
+  const theme = THEMES[world.level.theme],
+    root = new THREE.Group(),
     terrain = new TerrainView(world),
-    backdrop = new Backdrop(world),
-    home = buildHome(world.level.home);
+    backdrop = new Backdrop(world, theme),
+    home = buildHome(world.level.home, !!theme.moon);
   root.add(backdrop.group, terrain.group, buildEgg(world.level.start), home);
+  setTheme(theme);
   scene.add(root);
   current = {
     world,
@@ -97,6 +99,25 @@ function gadget(item, build) {
   }
   return v;
 }
+/** How each kind of rough ground gets rid of a teleporter, for k from 0 to 1. */
+const REJECT = {
+  // It shrinks on the way, or it would come out below thin ground
+  mud: (k) => ({ dy: 70 * k * k, turn: Math.sin(k * 9) * 0.12 + k * 0.3, size: 1 - 0.5 * k * k }),
+  ice: (k) => ({ dx: 420 * k * k, turn: -1.25 * Math.min(1, k * 2.2), size: 1 - k ** 5 }),
+  // A puncture: it zigzags away like a balloon
+  brambles: (k) => ({
+    dx: Math.sin(k * 15) * 90 * k,
+    dy: -260 * k ** 1.5,
+    turn: Math.sin(k * 21) * 1.2 * k,
+    size: 1 - 0.85 * k,
+  }),
+  mushrooms: (k) => ({
+    dx: -190 * k,
+    dy: -150 * Math.abs(Math.sin(k * 3 * Math.PI)) * (1 - k * 0.6),
+    turn: k * 7,
+    size: 1 - k ** 4,
+  }),
+};
 function drawGadgets(world, dt) {
   for (const p of world.ports) {
     const v = gadget(p, () => buildPort(undefined, p.exit)),
@@ -105,14 +126,14 @@ function drawGadgets(world, dt) {
     v.swirl.rotation.z += dt * (live ? 3 : 0);
     v.scale.setScalar(S * (live || !p.pair ? 1 : 0.85));
   }
-  for (const p of world.sunk) {
+  for (const p of world.rejects) {
     const v = gadget(p, () => buildPort(undefined, p.exit)),
-      k = Math.min(1, p.t / SINK_TIME);
-    // It shrinks on the way, or it would come out below thin ground
+      k = Math.min(1, p.t / REJECT_TIME),
+      { dx = 0, dy = 0, turn = 0, size = 1 } = REJECT[p.kind](k);
     v.visible = k < 1;
-    v.scale.setScalar(S * (1 - 0.5 * k * k));
-    v.position.set(sx(p.x), sy(p.y + 70 * k * k), -0.3);
-    v.rotation.z = Math.sin(k * 9) * 0.12 + k * 0.3;
+    v.scale.setScalar(S * size);
+    v.position.set(sx(p.x + dx), sy(p.y + dy), -0.3);
+    v.rotation.z = turn;
   }
   for (const t of world.tramps) {
     const v = gadget(t, () => buildTramp());

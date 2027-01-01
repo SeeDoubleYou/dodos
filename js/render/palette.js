@@ -1,8 +1,4 @@
 export const COLORS = {
-  sky: '#f3dcc0',
-  halo: '#f1dcb8',
-  sun: '#f6e8cc',
-  hills: ['#efc6a4', '#dfa28a', '#bf8080'],
   soil: '#93574c',
   soil2: '#7b4743',
   soil3: '#653a3b',
@@ -12,10 +8,7 @@ export const COLORS = {
   steel2: '#8f98a3',
   grass: '#5d8a66',
   grassTop: '#8fbf86',
-  mud: '#4b332f',
-  mudTop: '#6b4a40',
   bubble: '#7d594b',
-  sea: ['#66adb0', '#4a909c', '#3a7583'],
   wood: '#b98552',
   wood2: '#8b5d3b',
   red: '#c9503f',
@@ -27,6 +20,88 @@ export const COLORS = {
   metal: '#c5ced6',
   white: '#ffffff',
   beakInside: '#3a2b35',
+};
+
+const SEA = ['#66adb0', '#4a909c', '#3a7583'];
+/**
+ * Backgrounds. `hills` run from far to near, `shape` names the silhouettes, `light` is
+ * [ambient color, strength, sun color, strength], and `lamp` the place of the sun or moon.
+ */
+export const THEMES = {
+  day: {
+    sky: '#f3dcc0',
+    halo: '#f1dcb8',
+    sun: '#f6e8cc',
+    hills: ['#efc6a4', '#dfa28a', '#bf8080'],
+    shape: 'desert',
+    sea: SEA,
+    light: ['#ffffff', 1.95, '#fff4e2', 2.35],
+    lamp: [330, 230],
+  },
+  meadow: {
+    sky: '#cfe5e2',
+    halo: '#dfeadb',
+    sun: '#f8ebbd',
+    hills: ['#b9d6c6', '#97bfae', '#74a096'],
+    shape: 'forest',
+    clouds: 1,
+    sea: SEA,
+    light: ['#ffffff', 1.95, '#fff6e2', 2.35],
+    lamp: [-380, 190],
+  },
+  snow: {
+    sky: '#c9d9e6',
+    halo: '#d9e3ea',
+    sun: '#f4eed8',
+    hills: ['#a9bfd2', '#b9cbd8', '#8fa8bd'],
+    shape: 'alps',
+    clouds: 0.6,
+    sea: ['#6fa5ba', '#5289a3', '#3f6f8b'],
+    light: ['#f4f8ff', 1.95, '#fff8ee', 2.2],
+    lamp: [120, 170],
+  },
+  sunset: {
+    sky: '#f2a67e',
+    halo: '#f6bb82',
+    sun: '#fbdc86',
+    hills: ['#d67c6c', '#a95f6f', '#754a66'],
+    shape: 'desert',
+    clouds: 0.5,
+    sea: ['#c07d7c', '#8f6277', '#694d6b'],
+    light: ['#ffe3d6', 1.8, '#ffc890', 2.5],
+    lamp: [240, 440],
+  },
+  dusk: {
+    sky: '#8c7cae',
+    halo: '#a18cba',
+    moon: '#f5e3c4',
+    hills: ['#7a689f', '#5f5286', '#4a406e'],
+    shape: 'forest',
+    clouds: 0.4,
+    stars: 0.4,
+    sea: ['#64799f', '#4d5f88', '#3c4a70'],
+    light: ['#e6dcff', 1.75, '#ffd9c4', 1.9],
+    lamp: [-360, 210],
+  },
+  night: {
+    sky: '#28345f',
+    halo: '#35427a',
+    moon: '#f3ecd2',
+    hills: ['#3b4a80', '#313e6e', '#29335c'],
+    shape: 'alps',
+    stars: 1,
+    sea: ['#3f6590', '#315078', '#263f62'],
+    light: ['#c9d4ff', 1.7, '#dbe4ff', 1.9],
+    lamp: [330, 220],
+  },
+};
+
+/** Rough ground: the top and the fringe of each kind. */
+export const ROUGH = {
+  mud: { top: '#6b4a40', fringe: '#4b332f' },
+  ice: { top: '#dff2f4', fringe: '#a9d6e2' },
+  brambles: { top: '#8f6c86', fringe: '#694a63' },
+  mushrooms: { top: '#dcae5c', fringe: '#bb8538' },
 };
 
 /** Plumage: every dodo in a flock gets the next one, so the crowd stays a party. */

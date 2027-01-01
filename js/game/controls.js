@@ -1,9 +1,9 @@
 import { audio } from '../audio.js';
-import { TARGET, TOOLS, TREBUCHET } from '../config.js';
+import { INTRO, TARGET, TOOLS, TREBUCHET } from '../config.js';
 import { t } from '../i18n.js';
 import { mascotLook, pokeMascot } from '../render/mascot.js';
 import { scrollBy, scrollTo, toLevel, toScreen, view } from '../render/stage.js';
-import { hint, inMenu, shoutOut, showCodeForm, showToolHelp } from '../ui.js';
+import { hint, inMenu, shoutOut, showCodeForm, showToolHelp, switchSound } from '../ui.js';
 import { $, clamp } from '../utils.js';
 import { assign, canAssign } from './dodo.js';
 import {
@@ -109,7 +109,8 @@ function build() {
 /** What the renderer should show around the pointer. */
 export function pointerView() {
   if (game.state === 'play' && game.draft) return { tool: 'treb', preview: draftPlan() };
-  if (game.state !== 'play' || !pointer.over || pointer.panning) return { tool: game.tool };
+  if (game.state !== 'play' || game.intro > 0 || !pointer.over || pointer.panning)
+    return { tool: game.tool };
   const at = toLevel(pointer.x, pointer.y);
   if (onGround()) {
     const { ports, tools } = game.world;
@@ -131,9 +132,15 @@ function useTool(at) {
     if (place(world, 'treb', ...pointer.down, target)) game.tool = null;
     else hint(t('hints.trebGround'), 4);
   } else if (onGround()) {
-    const { mud } = spot(world, tool, ...at);
-    if (!place(world, tool, ...at))
-      hint(t(mud ? 'hints.portMud' : tool === 'port' ? 'hints.portGround' : 'hints.ground'), 4);
+    const { rough, loose } = spot(world, tool, ...at),
+      why = rough
+        ? `rough.${rough}`
+        : loose
+          ? 'portLoose'
+          : tool === 'port'
+            ? 'portGround'
+            : 'ground';
+    if (!place(world, tool, ...at)) hint(t(`hints.${why}`), 4);
     else if (tool === 'port' && world.ports.some((p) => !p.pair)) hint(t('hints.portOut'), 5);
     else game.tool = null;
   } else {
@@ -154,6 +161,10 @@ canvas.addEventListener('pointerdown', (e) => {
     shoutOut('scream', ...toLevel(e.clientX, e.clientY));
   }
   if (game.state !== 'play') return;
+  if (game.intro > 0) {
+    game.intro = Math.min(game.intro, INTRO.zoom); // seen enough
+    return;
+  }
   canvas.setPointerCapture(e.pointerId);
   const at = toLevel(e.clientX, e.clientY);
   pointer.down = at;
@@ -204,14 +215,14 @@ const KEYS = { p: togglePause, escape: togglePause, f: toggleFast, r: restart, x
 addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'code') return;
-  if (key === 'm') return audio.toggleMute();
-  if (key === 'n') return audio.toggleMusic();
+  if (key === 'm') return switchSound('sounds');
+  if (key === 'n') return switchSound('music');
   if (key === 'escape' && game.state === 'levels') return openTitle();
   if (key === 'escape' && !$('toolHelp').hidden) return showToolHelp(false);
   if (inMenu() || e.repeat) return;
   held.add(key);
   if (key === 'p' || key === 'escape' || game.state === 'play') KEYS[key]?.();
-  const tool = TOOLS[key - 1];
+  const tool = TOOLS.find((o) => o.key === key);
   if (tool && game.state === 'play') pickTool(tool.id);
 });
 addEventListener('keyup', (e) => held.delete(e.key.toLowerCase()));
@@ -232,6 +243,8 @@ const click = (id, f) =>
     if (e.detail) e.currentTarget.blur(); // keep Space and Enter free after a mouse click
     f();
   });
+for (const b of document.querySelectorAll('[data-sound]'))
+  b.addEventListener('click', () => switchSound(b.dataset.sound));
 click('pause', togglePause);
 click('fast', toggleFast);
 click('nuke', pressNuke);

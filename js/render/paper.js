@@ -43,6 +43,8 @@ export const paper = new THREE.MeshLambertMaterial({
   map: grain,
   side: THREE.DoubleSide,
 });
+/** Paper that shines by itself: stars, the moon and lit doors. */
+export const glowing = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
 export const ghostPaper = paper.clone();
 Object.assign(ghostPaper, { transparent: true, opacity: 0.6 });
 
