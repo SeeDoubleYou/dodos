@@ -1,7 +1,8 @@
+import { audio } from './audio.js';
 import { TOOLS } from './config.js';
 import { game } from './game/state.js';
-import { t } from './i18n.js';
-import { ICONS } from './icons.js';
+import { onLanguage, t } from './i18n.js';
+import { ICONS, SOUND_ICONS } from './icons.js';
 import { LEVELS } from './levels.js';
 import { toScreen } from './render/stage.js';
 import { $, pick, rand } from './utils.js';
@@ -49,7 +50,8 @@ export function setState(state) {
   $('hud').hidden = inMenu();
   $('panel').hidden = state !== 'paused' && state !== 'done';
   $('toolHelp').hidden = true;
-  $('languages').hidden = state !== 'title' && state !== 'paused';
+  $('options').hidden = state !== 'title' && state !== 'paused';
+  $('soundOptions').hidden = state === 'paused'; // the pause menu has its own
 }
 
 export function buildTools(onPick) {
@@ -121,7 +123,7 @@ export function showPanel({ title, text, main, retry = true, codeFor }) {
     label.textContent = t('end.code', { n: codeFor + 1 });
     code.textContent = LEVELS[codeFor].code;
   }
-  $('panelTools').hidden = $('panelQuit').hidden = !paused;
+  $('panelTools').hidden = $('panelQuit').hidden = $('panelSound').hidden = !paused;
   $('panelMenu').hidden = paused;
   $('panelTitle').textContent = title;
   $('panelText').textContent = text;
@@ -129,6 +131,26 @@ export function showPanel({ title, text, main, retry = true, codeFor }) {
   $('panelRetry').hidden = paused || !retry;
   $('panelMain').focus({ preventScroll: true });
 }
+
+/** The music and sound switches, on the title screen and in the pause menu. */
+function showSound() {
+  for (const b of document.querySelectorAll('[data-sound]')) {
+    const part = b.dataset.sound,
+      on = audio.on[part],
+      text = document.createElement('span');
+    text.textContent = t(`sound.${part}${on ? 'On' : 'Off'}`);
+    b.innerHTML = SOUND_ICONS[part];
+    b.append(text);
+    b.title = text.textContent;
+    b.setAttribute('aria-pressed', on);
+  }
+}
+export function switchSound(part) {
+  audio.toggle(part);
+  showSound();
+}
+showSound();
+onLanguage(showSound);
 
 const KEY_HELP = [
   ['1-8', 'tool'],
@@ -142,7 +164,7 @@ const KEY_HELP = [
 ];
 /** What every tool and key does, on top of the pause menu. */
 export function showToolHelp(open) {
-  $('panel').hidden = $('languages').hidden = open;
+  $('panel').hidden = $('options').hidden = open;
   $('toolHelp').hidden = !open;
   if (!open) return $('panelTools').focus({ preventScroll: true });
   $('toolList').replaceChildren(

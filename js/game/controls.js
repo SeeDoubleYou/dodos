@@ -3,7 +3,7 @@ import { TARGET, TOOLS, TREBUCHET } from '../config.js';
 import { t } from '../i18n.js';
 import { mascotLook, pokeMascot } from '../render/mascot.js';
 import { scrollBy, scrollTo, toLevel, toScreen, view } from '../render/stage.js';
-import { hint, inMenu, shoutOut, showCodeForm, showToolHelp } from '../ui.js';
+import { hint, inMenu, shoutOut, showCodeForm, showToolHelp, switchSound } from '../ui.js';
 import { $, clamp } from '../utils.js';
 import { assign, canAssign } from './dodo.js';
 import {
@@ -204,8 +204,8 @@ const KEYS = { p: togglePause, escape: togglePause, f: toggleFast, r: restart, x
 addEventListener('keydown', (e) => {
   const key = e.key.toLowerCase();
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'code') return;
-  if (key === 'm') return audio.toggleMute();
-  if (key === 'n') return audio.toggleMusic();
+  if (key === 'm') return switchSound('sounds');
+  if (key === 'n') return switchSound('music');
   if (key === 'escape' && game.state === 'levels') return openTitle();
   if (key === 'escape' && !$('toolHelp').hidden) return showToolHelp(false);
   if (inMenu() || e.repeat) return;
@@ -232,6 +232,8 @@ const click = (id, f) =>
     if (e.detail) e.currentTarget.blur(); // keep Space and Enter free after a mouse click
     f();
   });
+for (const b of document.querySelectorAll('[data-sound]'))
+  b.addEventListener('click', () => switchSound(b.dataset.sound));
 click('pause', togglePause);
 click('fast', toggleFast);
 click('nuke', pressNuke);

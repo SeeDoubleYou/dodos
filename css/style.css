@@ -444,7 +444,7 @@ h2 {
 #toolList p {
   margin: 0;
 }
-#languages {
+#options {
   position: fixed;
   top: 14px;
   right: 16px;
@@ -452,12 +452,47 @@ h2 {
   gap: 6px;
   filter: var(--shadow);
 }
-#languages button {
+#options :is(#languages, #soundOptions) {
+  display: flex;
+  gap: 6px;
+}
+#options button {
   min-height: 44px;
   padding: 6px 14px 4px;
 }
 #languages [aria-pressed='true'] {
   background: var(--gold);
+}
+[data-sound] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+[data-sound] svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+[data-sound] .off {
+  display: none;
+  stroke: var(--red);
+  stroke-width: 4;
+}
+[data-sound][aria-pressed='false'] .off {
+  display: inline;
+}
+#panelSound {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+#panelSound button {
+  min-height: 48px;
+  padding: 6px 8px 4px;
+  background: #e8d7bb;
+  line-height: 1.15;
 }
 .screen kbd {
   display: inline-block;
@@ -511,6 +546,9 @@ h2 {
   }
 }
 @media (max-width: 620px) {
+  #soundOptions span {
+    display: none;
+  }
   #levels {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -522,6 +560,20 @@ h2 {
   }
 }
 @media (max-height: 560px) {
+  #soundOptions span {
+    display: none;
+  }
+  .paused {
+    width: min(620px, 94vw);
+  }
+  .paused .row {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .paused .row button {
+    padding-inline: 8px;
+    font-size: 16px;
+    line-height: 1.2;
+  }
   #hud {
     flex-wrap: nowrap;
     padding: 8px 8px 5px;
@@ -580,6 +632,22 @@ h2 {
   }
   .row button {
     padding-block: 8px 6px;
+  }
+}
+/* Small phones on their side, with room for all eight tools */
+@media (max-height: 560px) and (max-width: 740px) {
+  #hud {
+    gap: 6px;
+  }
+  #tools {
+    gap: 2px;
+  }
+  #tools svg {
+    width: 22px;
+  }
+  #controls button {
+    padding-inline: 5px;
+    font-size: 12px;
   }
 }
 /* Tall screens: the menu on top, the dodo below */

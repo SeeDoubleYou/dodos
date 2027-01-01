@@ -86,14 +86,16 @@ homage to Lemmings (1991). Player-facing information is in `README.md`.
 - A teleporter pair costs one tool and two placements. It is one-way, and stops
   after `portUses` dodos. On `mud` it sinks (`world.sunk`, for show) and costs nothing.
   Cover the easy spots of a level with mud, and leave a few dry ones that are traps.
-- localStorage keys start with `dodos.`: `unlocked`, `best`, `muted`, `music`.
+- localStorage keys start with `dodos.`: `unlocked`, `best`, `music`, `sounds`, `language`.
 
 ## Adding or changing levels
 
 Add an entry to `LEVELS` with a unique `code` of letters only, and a solution at the same index in
 `tests/solutions.js`. Its name goes in every file in `lang/`. The first levels are a tutorial: one
 `lessons` text each, shown at the start and in the pause menu, and together they need every tool.
-Later levels get no hints. Classic puzzle ideas from Lemmings are welcome, its layouts are not.
+Later levels get no hints, and
+need at least three kinds of tools, never fewer than the level before. Look for shortcuts: a
+teleporter entrance too early or a long throw can skip most of a level. Classic puzzle ideas from Lemmings are welcome, its layouts are not.
 The goal is about 100 levels of increasing difficulty. The tests check that the solution wins and that doing
 nothing loses. Falls over 190 pixels are deadly, steps up to 18 are walkable, and
 a trebuchet reaches 950.

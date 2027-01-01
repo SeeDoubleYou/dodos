@@ -100,6 +100,10 @@
         <button id="panelTools" data-t="pause.tools"></button>
         <button id="panelQuit" data-t="pause.quit"></button>
       </div>
+      <div id="panelSound" hidden>
+        <button data-sound="music"></button>
+        <button data-sound="sounds"></button>
+      </div>
     </div>
 
     <div id="toolHelp" class="screen" role="dialog" aria-labelledby="toolHelpTitle" hidden>
@@ -109,7 +113,13 @@
       <div class="row"><button class="main" id="toolHelpBack" data-t="toolHelp.back"></button></div>
     </div>
 
-    <div id="languages" role="group" data-t-aria-label="title.language"></div>
+    <div id="options">
+      <div id="soundOptions">
+        <button data-sound="music"></button>
+        <button data-sound="sounds"></button>
+      </div>
+      <div id="languages" role="group" data-t-aria-label="title.language"></div>
+    </div>
 
     <noscript>Dodos needs JavaScript. So do the dodos.</noscript>
     <script type="importmap">

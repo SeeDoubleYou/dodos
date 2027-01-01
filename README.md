@@ -44,7 +44,7 @@ Dodos turn around at walls and blockers, never at a ledge. Steel cannot be dug. 
 | F                                                        | Three times faster                                        |
 | X, twice                                                 | Nuke everybody who is left, for when only blockers remain |
 | R                                                        | Restart the level                                         |
-| M / N                                                    | Mute everything / music on or off                         |
+| M / N                                                    | Dodo sounds / music on or off, also in the pause menu     |
 
 The game is made for a computer. Touch works too, best with the phone sideways,
 but it has not been tuned on real devices.

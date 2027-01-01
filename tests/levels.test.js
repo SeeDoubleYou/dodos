@@ -9,10 +9,10 @@ import { LEVELS } from '../js/levels.js';
 import { SOLUTIONS } from './solutions.js';
 
 /** Play a level. Each step waits for a dodo that matches `when`, or acts at once without it. */
-export function play(level, steps = []) {
+export function play(level, steps = [], seconds = Infinity) {
   const world = createWorld(level),
     todo = [...steps];
-  while (!outcome(world)) {
+  while (!outcome(world) && world.clock < seconds) {
     stepWorld(world);
     while (todo.length) {
       const s = todo[0];
@@ -34,6 +34,24 @@ test('the levels with a lesson need every tool', () => {
     steps.map((s) => s.tool ?? s.place[0]),
   );
   assert.deepEqual([...new Set(used)].sort(), TOOLS.map(({ id }) => id).sort());
+});
+
+test('levels without a lesson need ever more kinds of tools', () => {
+  let before = 3;
+  for (let i = en.lessons.length; i < LEVELS.length; i++) {
+    const name = (s) => s.tool ?? s.place[0],
+      kinds = [...new Set(SOLUTIONS[i].map(name))];
+    assert.ok(kinds.length >= before, `level ${i + 1} needs only ${kinds}`);
+    before = kinds.length;
+    for (const kind of kinds) {
+      const { world } = play(
+        LEVELS[i],
+        SOLUTIONS[i].filter((s) => name(s) !== kind),
+        130,
+      );
+      assert.ok(world.home < LEVELS[i].need, `level ${i + 1} is won without ${kind}`);
+    }
+  }
 });
 
 LEVELS.forEach((level, i) => {

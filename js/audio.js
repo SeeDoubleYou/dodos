@@ -5,6 +5,8 @@ import { clamp, pick, rand, store } from './utils.js';
 const VOICES = ['squeaky', 'dopey'];
 const WORDS = ['okay', 'huh', 'whoa', 'yippee', 'oof', 'bwak', 'uhoh'];
 
+const VOLUME = { music: 0.3, sounds: 0.7 };
+
 // Fetched right away, because the first word may be asked for with the first click
 const recordings = VOICES.flatMap((voice) =>
   WORDS.map((word) => {
@@ -18,8 +20,8 @@ const recordings = VOICES.flatMap((voice) =>
 /** Music, effects, and a flock of birds with very small vocabularies. */
 export const audio = {
   ctx: null,
-  muted: store.get('muted', false),
-  musicOn: store.get('music', true),
+  /** What the player wants to hear: `music`, and `sounds` for the dodos and everything they do. */
+  on: { music: store.get('music', true), sounds: store.get('sounds', true) },
   beat: 0,
   next: 0,
   speaking: [],
@@ -32,13 +34,13 @@ export const audio = {
     if (!AC) return;
     const x = (this.ctx = new AC());
     this.master = x.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.8;
+    this.master.gain.value = 0.8;
     this.master.connect(x.createDynamicsCompressor()).connect(x.destination);
     this.fx = x.createGain();
-    this.fx.gain.value = 0.7;
+    this.fx.gain.value = this.on.sounds ? VOLUME.sounds : 0;
     this.fx.connect(this.master);
     this.music = x.createGain();
-    this.music.gain.value = this.musicOn ? 0.3 : 0;
+    this.music.gain.value = this.on.music ? VOLUME.music : 0;
     this.music.connect(this.master);
     this.noiseBuffer = x.createBuffer(1, x.sampleRate, x.sampleRate);
     const d = this.noiseBuffer.getChannelData(0);
@@ -47,15 +49,12 @@ export const audio = {
     this.next = x.currentTime + 0.1;
     setInterval(() => this.schedule(), 50);
   },
-  toggleMute() {
-    this.muted = !this.muted;
-    store.set('muted', this.muted);
-    if (this.ctx) this.master.gain.value = this.muted ? 0 : 0.8;
-  },
-  toggleMusic() {
-    this.musicOn = !this.musicOn;
-    store.set('music', this.musicOn);
-    if (this.ctx) this.music.gain.value = this.musicOn ? 0.3 : 0;
+  toggle(part) {
+    const on = (this.on[part] = !this.on[part]);
+    store.set(part, on);
+    if (!this.ctx) return;
+    const bus = part === 'music' ? this.music : this.fx;
+    bus.gain.value = on ? VOLUME[part] : 0;
   },
 
   tone(f, dur, { type = 'sine', vol = 0.2, to, at = 0, bus = this.fx } = {}) {
