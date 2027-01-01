@@ -13,7 +13,7 @@ scene.background = new THREE.Color(COLORS.sky);
 
 const VIEW_HEIGHT = LEVEL_HEIGHT * 1.09, // pixels of the level that fit on screen
   TILT = 0.17; // a gentle look from above, so that thickness is visible
-export const camera = new THREE.PerspectiveCamera(17, 1, 1, 120);
+export const camera = new THREE.PerspectiveCamera(17, 1, 2, 900);
 const distance = (VIEW_HEIGHT * S) / 2 / Math.tan((camera.fov * Math.PI) / 360);
 
 scene.add(new THREE.AmbientLight('#ffffff', 1.95));
@@ -24,7 +24,8 @@ sun.shadow.normalBias = 0.012;
 sun.shadow.radius = 2.5;
 scene.add(sun, sun.target);
 
-export const view = { x: 800, target: 800, width: 1600, levelWidth: 1600 };
+/** `overview` goes from 0, the normal view, to 1, the whole level. */
+export const view = { x: 800, target: 800, width: 1600, levelWidth: 1600, overview: 0 };
 
 export function resize() {
   const w = innerWidth,
@@ -34,7 +35,12 @@ export function resize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   view.width = VIEW_HEIGHT * camera.aspect;
-  const half = Math.max(6, (view.width * S) / 2 + 1.5);
+  fitShadow(1);
+}
+let shadowZoom = 0;
+function fitShadow(zoom) {
+  shadowZoom = zoom;
+  const half = Math.max(6, (view.width * zoom * S) / 2 + 1.5);
   Object.assign(sun.shadow.camera, {
     left: -half,
     right: half,
@@ -45,6 +51,10 @@ export function resize() {
   });
   sun.shadow.camera.updateProjectionMatrix();
 }
+/** Part of the screen height that the toolbar covers. On a phone that is a lot. */
+let toolbar = 0;
+new ResizeObserver(() => (toolbar = $('hud').offsetHeight / innerHeight)).observe($('hud'));
+
 export const quality = { scale: 1 };
 
 const limit = (x) =>
@@ -60,9 +70,16 @@ export const scrollBy = (dx) => scrollTo(view.target + dx);
 export function moveCamera(dt) {
   view.target = limit(view.target);
   view.x = lerp(view.x, view.target, 1 - Math.exp(-dt * 9));
-  const x = view.x * S,
-    y = sy(LEVEL_HEIGHT * 0.535);
-  camera.position.set(x, y + Math.sin(TILT) * distance, Math.cos(TILT) * distance);
+  const full = Math.max(1, (view.levelWidth + 100) / view.width),
+    zoom = full ** view.overview,
+    k = full > 1 ? (zoom - 1) / (full - 1) : 0,
+    far = LEVEL_HEIGHT / 2 + (toolbar / 2) * VIEW_HEIGHT * full, // in the middle of what is left above the toolbar
+    near = LEVEL_HEIGHT * 0.535 + Math.max(0, toolbar - 0.15) * VIEW_HEIGHT, // or the ground hides
+    x = lerp(view.x, view.levelWidth / 2, k) * S,
+    y = sy(lerp(near, far, k)),
+    away = distance * zoom;
+  if (zoom !== shadowZoom) fitShadow(zoom);
+  camera.position.set(x, y + Math.sin(TILT) * away, Math.cos(TILT) * away);
   camera.lookAt(x, y, 0);
   sun.position.set(x - 4.5, y + 9, 13);
   sun.target.position.set(x, y, 0);

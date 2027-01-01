@@ -32,6 +32,12 @@ export default {
     'There and Back Again, Slowly',
     'You First',
     'The Great Un-Extinction',
+    'It Is All Downhill From Here',
+    'Belly Flop',
+    'Short Fuse',
+    'Up, Over and Out',
+    'The Great Escape Artist',
+    'The Kitchen Sink',
   ],
   /** Only for the first levels. After these the player is on their own. */
   lessons: [
@@ -111,6 +117,18 @@ export default {
     tramp: {
       name: 'Trampoline',
       text: 'Softens a deadly fall and throws the dodo up again.',
+    },
+    climb: {
+      name: 'Climb walls',
+      text: 'This dodo climbs any wall it meets, steel too. An overhang sends it back down.',
+    },
+    bomb: {
+      name: 'Go boom',
+      text: 'This dodo explodes after three seconds, and takes the ground around it along. Steel stays. So does the grief.',
+    },
+    mine: {
+      name: 'Dig diagonally',
+      text: 'Give it to a dodo, and it digs a slope downward. The others can walk it both ways.',
     },
   },
   keys: {

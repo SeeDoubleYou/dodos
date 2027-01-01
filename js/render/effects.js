@@ -1,5 +1,5 @@
 import { audio } from '../audio.js';
-import { shoutOut } from '../ui.js';
+import { shoutOut, shoutText } from '../ui.js';
 import { COLORS, FLOCK } from './palette.js';
 import { burst } from './particles.js';
 
@@ -30,6 +30,7 @@ const EFFECTS = {
     burst(x, y - 36, [...feathers(id), ...PARTY], { n: 30, speed: 420, gravity: 260, life: 1.6 });
   },
   home: ({ x, y }) => burst(x, y - 60, PARTY, { n: 16, gravity: 300 }),
+  tick: ({ x, y, count }) => shoutText(count, x, y - 120),
   bounce: ({ x, y }) => shoutOut('bounce', x, y - 70),
   bonk: ({ x, y }) => shoutOut('bonk', x, y - 80),
   dig: ({ x, y }) => burst(x, y - 8, SOIL, { n: 7, speed: 130, size: 11, life: 0.8 }),

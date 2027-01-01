@@ -519,6 +519,20 @@ h2 {
   background: var(--gold);
 }
 
+.many #tools {
+  gap: 5px;
+}
+.many #tools button {
+  padding: 4px 7px 2px 3px;
+  font-size: 20px;
+}
+.many #tools svg {
+  width: 38px;
+}
+.many #controls button {
+  padding-inline: 9px;
+}
+
 @media (max-width: 1080px), (max-height: 560px) {
   #hud {
     gap: 6px 12px;
@@ -648,6 +662,31 @@ h2 {
   #controls button {
     padding-inline: 5px;
     font-size: 12px;
+  }
+}
+@media (max-height: 560px) {
+  .many #tools {
+    gap: 2px;
+  }
+  .many #tools button {
+    padding: 0 3px 0 0;
+    font-size: 14px;
+  }
+  .many #tools svg {
+    width: 21px;
+  }
+  .many #controls {
+    gap: 3px;
+  }
+  .many #controls button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .many #saved {
+    font-size: 12px;
+  }
+  .many #clock {
+    font-size: 10px;
   }
 }
 /* Tall screens: the menu on top, the dodo below */

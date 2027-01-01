@@ -1,4 +1,4 @@
-import { STEP } from './config.js';
+import { INTRO, STEP } from './config.js';
 import { pointerView, holdInput } from './game/controls.js';
 import { checkEnd, openTitle, restartBackground } from './game/flow.js';
 import { game } from './game/state.js';
@@ -6,9 +6,9 @@ import { outcome, stepWorld } from './game/world.js';
 import { draw } from './render/draw.js';
 import { playEvents } from './render/effects.js';
 import { updateMascot } from './render/mascot.js';
-import { quality, resize } from './render/stage.js';
+import { quality, resize, view } from './render/stage.js';
 import { hud, inMenu } from './ui.js';
-import { lerp } from './utils.js';
+import { clamp, lerp } from './utils.js';
 
 const SLOW_FRAME = 1 / 40; // average frame time that triggers a lower resolution
 let last = 0,
@@ -32,11 +32,14 @@ function idle(dt) {
   if (outcome(game.world)) restartBackground();
 }
 
+const smooth = (k) => k * k * (3 - 2 * k);
+
 /** Advance the game and draw it. */
 function tick(dt) {
   holdInput(dt);
   if (game.state === 'play') {
-    if (!game.draft) pending += dt * (game.fast ? 3 : 1);
+    if (game.intro > 0) game.intro -= dt;
+    else if (!game.draft) pending += dt * (game.fast ? 3 : 1);
     while (pending >= STEP && game.state === 'play') {
       pending -= STEP;
       stepWorld(game.world);
@@ -45,6 +48,7 @@ function tick(dt) {
     playEvents(game.world.events);
   }
   if (inMenu()) idle(dt);
+  view.overview = inMenu() ? 0 : smooth(clamp(game.intro / INTRO.zoom, 0, 1));
   updateMascot(game.state === 'title', dt);
   draw(game.state === 'paused' || game.draft ? 0 : dt, pointerView());
   hud();

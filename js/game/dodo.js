@@ -2,7 +2,7 @@ import * as C from '../config.js';
 import { boardTrebuchet, bounceOn, enterPortal } from './gadgets.js';
 import { emit, isActive, solid } from './world.js';
 
-const GROUND_JOBS = ['walk', 'dig', 'bash', 'build', 'block'];
+const GROUND_JOBS = ['walk', 'dig', 'bash', 'build', 'block', 'mine'];
 
 export function setState(dodo, state) {
   dodo.state = state;
@@ -24,14 +24,22 @@ const steelAhead = (world, dodo) =>
   world.terrain.isSteel(dodo.x + dodo.dir * C.TUNNEL_RADIUS, dodo.y - 34, 2) &&
   world.terrain.solid(dodo.x + dodo.dir * C.TUNNEL_RADIUS, dodo.y - 34);
 
+const steelBelow = (world, dodo) =>
+  world.terrain.isSteel(dodo.x, dodo.y + 6, 2) ||
+  (world.terrain.isSteel(dodo.x + dodo.dir * C.TUNNEL_RADIUS, dodo.y - 20, 2) &&
+    world.terrain.solid(dodo.x + dodo.dir * C.TUNNEL_RADIUS, dodo.y - 20));
+
 /** Whether a tool would do something for this dodo right now. */
 export function canAssign(world, dodo, tool) {
   if (dodo.state === 'block' && tool === 'block') return true; // lets the crowd go again
   if (!world.tools[tool]) return false;
-  if (tool === 'float')
-    return !dodo.umbrella && isActive(dodo) && !['port', 'arrive'].includes(dodo.state);
+  if (['float', 'climb', 'bomb'].includes(tool)) {
+    if (!isActive(dodo) || ['port', 'arrive'].includes(dodo.state)) return false;
+    return { float: !dodo.umbrella, climb: !dodo.climber, bomb: dodo.fuse === undefined }[tool];
+  }
   if (!GROUND_JOBS.includes(dodo.state) || dodo.state === tool) return false;
   if (tool === 'bash') return bashable(world, dodo);
+  if (tool === 'mine') return !steelBelow(world, dodo);
   if (tool === 'dig') return !world.terrain.isSteel(dodo.x, dodo.y + 6, 2);
   return ['build', 'block'].includes(tool);
 }
@@ -40,13 +48,21 @@ export function canAssign(world, dodo, tool) {
 export function nuke(world) {
   if (world.nuked) return;
   world.nuked = true;
-  world.dodos.filter(isActive).forEach((d, i) => (d.fuse = C.NUKE.fuse + i * C.NUKE.apart));
+  world.dodos
+    .filter(isActive)
+    .forEach((d, i) => (d.fuse = Math.min(d.fuse ?? Infinity, C.NUKE.fuse + i * C.NUKE.apart)));
   emit(world, 'nuke', 0, 0);
 }
 
 function pop(world, dodo) {
   lose(world, dodo, 'pop');
-  world.terrain.carve(dodo.x, dodo.y - 24, C.NUKE.crater);
+  if (!dodo.bomber) return world.terrain.carve(dodo.x, dodo.y - 24, C.NUKE.crater);
+  const { crater } = C.BOMB;
+  // Mostly upward, so that the others can walk through what is left
+  world.terrain.carve(dodo.x, dodo.y - 44, crater);
+  world.bricks = world.bricks.filter(
+    (b) => Math.hypot(b.x + b.w / 2 - dodo.x, b.y - dodo.y + 44) > crater,
+  );
 }
 
 export function assign(world, dodo, tool) {
@@ -61,6 +77,8 @@ export function assign(world, dodo, tool) {
   }
   world.tools[tool]--;
   if (tool === 'float') dodo.umbrella = true;
+  else if (tool === 'climb') dodo.climber = true;
+  else if (tool === 'bomb') Object.assign(dodo, { bomber: true, fuse: C.BOMB.fuse });
   else {
     setState(dodo, tool);
     dodo.bricks = 0;
@@ -94,6 +112,10 @@ function walk(world, dodo, dt) {
   while (climb <= C.CLIMB && solid(world, nx, dodo.y - climb - 1)) climb++;
   const cliff = world.terrain.solid(nx + dodo.dir * 10, dodo.y - C.CLIMB - 8);
   if (blocked || cliff || climb > C.CLIMB) {
+    if (!blocked && dodo.climber) {
+      dodo.over = 0;
+      return setState(dodo, 'climb');
+    }
     dodo.dir *= -1;
     return;
   }
@@ -187,6 +209,43 @@ function bash(world, dodo, dt) {
   if (dodo.timer > 0.5 && !bashable(world, dodo)) setState(dodo, 'walk');
 }
 
+/** Down a slope that the others can walk, both ways. */
+function mine(world, dodo, dt) {
+  if (steelBelow(world, dodo)) return setState(dodo, 'walk');
+  dodo.x += dodo.dir * C.MINE_SPEED * dt;
+  dodo.y += C.MINE_SPEED * dt;
+  world.terrain.carve(dodo.x + dodo.dir * 12, dodo.y - 50, C.TUNNEL_RADIUS);
+  if (beat(dodo, dt, 0.32)) emit(world, 'dig', dodo.x + dodo.dir * 20, dodo.y - 10);
+  if (!solid(world, dodo.x, dodo.y + 14) && !solid(world, dodo.x, dodo.y + 22)) {
+    world.terrain.carve(dodo.x + dodo.dir * 12, dodo.y - 32, C.TUNNEL_RADIUS);
+    fallOff(dodo);
+  }
+}
+
+/** Straight up a wall, over the edge, or back down from an overhang. */
+function climbWall(world, dodo, dt) {
+  const { dir } = dodo,
+    wall = (ahead, height) => world.terrain.solid(dodo.x + dir * ahead, dodo.y - height);
+  if (!wall(10, 2) && !wall(10, 30)) {
+    // At the top: a few steps forward, until there is ground underfoot
+    dodo.over += C.WALK_SPEED * dt;
+    dodo.x += dir * C.WALK_SPEED * dt;
+    if (solid(world, dodo.x, dodo.y + 6)) setState(dodo, 'walk');
+    else if (dodo.over > 50) fallOff(dodo);
+    return;
+  }
+  dodo.over = 0;
+  if (solid(world, dodo.x - dir * 6, dodo.y - 76)) {
+    dodo.dir = -dir;
+    dodo.x -= dir * 4;
+    emit(world, 'bonk', dodo.x, dodo.y);
+    return fallOff(dodo);
+  }
+  dodo.y -= C.CLIMB_SPEED * dt;
+  if (wall(3, 30)) dodo.x -= dir; // lean back where the wall does
+  if (beat(dodo, dt, 0.4)) emit(world, 'step', dodo.x, dodo.y);
+}
+
 function build(world, dodo, dt) {
   if (!beat(dodo, dt, C.BRICK.time)) return;
   const { w, h, run, count } = C.BRICK;
@@ -211,6 +270,9 @@ export function stepDodo(world, dodo, dt) {
   dodo.cooldown -= dt;
   if (dodo.fuse !== undefined && isActive(dodo)) {
     dodo.fuse -= dt;
+    const count = Math.ceil(dodo.fuse);
+    if (dodo.bomber && count > 0 && count !== Math.ceil(dodo.fuse + dt))
+      emit(world, 'tick', dodo.x, dodo.y, { count });
     if (dodo.fuse <= 0) return pop(world, dodo);
   }
   switch (dodo.state) {
@@ -222,6 +284,10 @@ export function stepDodo(world, dodo, dt) {
       return dig(world, dodo, dt);
     case 'bash':
       return bash(world, dodo, dt);
+    case 'mine':
+      return mine(world, dodo, dt);
+    case 'climb':
+      return climbWall(world, dodo, dt);
     case 'build':
       return build(world, dodo, dt);
     case 'block':

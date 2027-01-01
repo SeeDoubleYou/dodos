@@ -33,26 +33,33 @@ test('the levels with a lesson need every tool', () => {
   const used = SOLUTIONS.slice(0, en.lessons.length).flatMap((steps) =>
     steps.map((s) => s.tool ?? s.place[0]),
   );
-  assert.deepEqual([...new Set(used)].sort(), TOOLS.map(({ id }) => id).sort());
+  assert.deepEqual(
+    [...new Set(used)].sort(),
+    TOOLS.slice(0, 8)
+      .map(({ id }) => id)
+      .sort(),
+  );
 });
 
-test('levels without a lesson need ever more kinds of tools', () => {
-  let before = 3;
-  for (let i = en.lessons.length; i < LEVELS.length; i++) {
-    const name = (s) => s.tool ?? s.place[0],
-      kinds = [...new Set(SOLUTIONS[i].map(name))];
-    assert.ok(kinds.length >= before, `level ${i + 1} needs only ${kinds}`);
-    before = kinds.length;
-    for (const kind of kinds) {
-      const { world } = play(
-        LEVELS[i],
-        SOLUTIONS[i].filter((s) => name(s) !== kind),
-        130,
-      );
-      assert.ok(world.home < LEVELS[i].need, `level ${i + 1} is won without ${kind}`);
+// The climber, the bomber and the miner arrive in level 19, which starts a new climb in difficulty
+for (const [from, to] of [
+  [en.lessons.length, 18],
+  [18, LEVELS.length],
+])
+  test(`levels ${from + 1} to ${to} need ever more kinds of tools`, () => {
+    let before = 3;
+    for (let i = from; i < to; i++) {
+      const name = (s) => s.tool ?? s.place[0],
+        kinds = [...new Set(SOLUTIONS[i].map(name))];
+      assert.ok(kinds.length >= before, `level ${i + 1} needs only ${kinds}`);
+      before = kinds.length;
+      for (const kind of kinds) {
+        const steps = SOLUTIONS[i].filter((s) => name(s) !== kind),
+          { world } = play(LEVELS[i], steps, 130);
+        assert.ok(world.home < LEVELS[i].need, `level ${i + 1} is won without ${kind}`);
+      }
     }
-  }
-});
+  });
 
 LEVELS.forEach((level, i) => {
   test(`level ${i + 1} "${en.levels[i]}" can be finished`, () => {

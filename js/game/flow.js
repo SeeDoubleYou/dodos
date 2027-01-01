@@ -1,4 +1,5 @@
 import { audio } from '../audio.js';
+import { INTRO } from '../config.js';
 import { onLanguage, t } from '../i18n.js';
 import { LEVELS, levelByCode } from '../levels.js';
 import { showWorld } from '../render/draw.js';
@@ -20,7 +21,7 @@ import { createWorld, onlyBlockers, outcome } from './world.js';
 /** Index of the furthest open level. A won last level opens new ones once they are added. */
 function furthest() {
   const best = store.get('best', {});
-  let i = store.get('unlocked', 0);
+  let i = Math.min(store.get('unlocked', 0), LEVELS.length - 1);
   while (i in best && i < LEVELS.length - 1) i++;
   return i;
 }
@@ -58,20 +59,32 @@ export function enterCode(text) {
   startLevel(i);
 }
 
-export function startLevel(i) {
+/** What is new in a level: a lesson in the first ones, later only what a new tool does. */
+function news(i) {
+  const before = LEVELS.slice(0, i).flatMap((l) => Object.keys(l.tools)),
+    fresh = Object.keys(LEVELS[i].tools).filter((id) => !before.includes(id));
+  return (
+    t('lessons')[i] ??
+    fresh.map((id) => `${t(`tools.${id}.name`)}: ${t(`tools.${id}.text`)}`).join('\n')
+  );
+}
+
+export function startLevel(i, intro = true) {
   audio.start();
   game.level = i;
   game.world = createWorld(LEVELS[i]);
   game.fast = false;
+  game.intro = intro ? INTRO.hold + INTRO.zoom : 0;
   disarm();
   showWorld(game.world);
   game.tool = game.draft = null;
   buildTools(pickTool);
   setState('play');
-  const lesson = t('lessons')[i];
+  const lesson = news(i);
   hint(lesson ? `${levelTitle(i)}\n${lesson}` : levelTitle(i), lesson ? 20 : 4);
 }
-export const restart = () => startLevel(game.level);
+/** Another try starts at once, without the look at the whole level. */
+export const restart = () => startLevel(game.level, false);
 
 export function pickTool(id) {
   game.draft = null;
@@ -107,7 +120,7 @@ function hintBlockers() {
 const showPauseMenu = () =>
   showPanel({
     title: t('pause.title'),
-    text: t('lessons')[game.level] ?? t('pause.text'),
+    text: news(game.level) || t('pause.text'),
     main: t('pause.continue'),
   });
 

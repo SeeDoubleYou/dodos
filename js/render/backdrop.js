@@ -3,6 +3,8 @@ import { seeded } from '../utils.js';
 import { COLORS as C } from './palette.js';
 import { Cutout, S, ellipsePoints, pixelGroup, sx, sy } from './paper.js';
 
+const DEEP = 9000; // a phone held upright shows a lot of sea below a whole level
+
 /** Sun, hills and sea: large sheets at different depths, so that scrolling gives parallax. */
 export class Backdrop {
   constructor(world) {
@@ -38,7 +40,7 @@ export class Backdrop {
       const pts = [];
       for (let x = -400; x <= w + 400; x += 10) pts.push([x, Math.sin((x / 80) * Math.PI) * 7]);
       const g = pixelGroup(0, world.sea + 4 + i * 20, -0.5 + i * 0.62);
-      g.add(new Cutout(8).poly([[-400, 400], ...pts, [w + 400, 400]], C.sea[i], 0).mesh());
+      g.add(new Cutout(8).poly([[-400, DEEP], ...pts, [w + 400, DEEP]], C.sea[i], 0).mesh());
       this.group.add(g);
       return g;
     });

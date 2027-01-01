@@ -1,5 +1,5 @@
 import { audio } from '../audio.js';
-import { TARGET, TOOLS, TREBUCHET } from '../config.js';
+import { INTRO, TARGET, TOOLS, TREBUCHET } from '../config.js';
 import { t } from '../i18n.js';
 import { mascotLook, pokeMascot } from '../render/mascot.js';
 import { scrollBy, scrollTo, toLevel, toScreen, view } from '../render/stage.js';
@@ -109,7 +109,8 @@ function build() {
 /** What the renderer should show around the pointer. */
 export function pointerView() {
   if (game.state === 'play' && game.draft) return { tool: 'treb', preview: draftPlan() };
-  if (game.state !== 'play' || !pointer.over || pointer.panning) return { tool: game.tool };
+  if (game.state !== 'play' || game.intro > 0 || !pointer.over || pointer.panning)
+    return { tool: game.tool };
   const at = toLevel(pointer.x, pointer.y);
   if (onGround()) {
     const { ports, tools } = game.world;
@@ -154,6 +155,10 @@ canvas.addEventListener('pointerdown', (e) => {
     shoutOut('scream', ...toLevel(e.clientX, e.clientY));
   }
   if (game.state !== 'play') return;
+  if (game.intro > 0) {
+    game.intro = Math.min(game.intro, INTRO.zoom); // seen enough
+    return;
+  }
   canvas.setPointerCapture(e.pointerId);
   const at = toLevel(e.clientX, e.clientY);
   pointer.down = at;
@@ -211,7 +216,7 @@ addEventListener('keydown', (e) => {
   if (inMenu() || e.repeat) return;
   held.add(key);
   if (key === 'p' || key === 'escape' || game.state === 'play') KEYS[key]?.();
-  const tool = TOOLS[key - 1];
+  const tool = TOOLS.find((o) => o.key === key);
   if (tool && game.state === 'play') pickTool(tool.id);
 });
 addEventListener('keyup', (e) => held.delete(e.key.toLowerCase()));

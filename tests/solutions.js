@@ -4,19 +4,27 @@ const reaches = (id, x) => (d) => d.id === id && walking(d) && d.x >= x;
 const anyReaches = (x, y) => (d) => walking(d) && d.dir > 0 && d.x >= x && Math.abs(d.y - y) < 40;
 
 /** One dodo floats down and builds a landing for the others, who wait behind a blocker. */
-const scout = [
-  { tool: 'float', when: reaches(0, 500) },
-  { tool: 'block', when: reaches(1, 560) },
-  { tool: 'build', when: (d) => d.id === 0 && walking(d) && d.dir < 0 && d.y > 500 && d.x < 915 },
-  {
-    tool: 'block',
-    when: (d, w) =>
-      d.state === 'block' &&
-      walking(w.dodos[0]) &&
-      w.dodos[0].dir > 0 &&
-      w.dodos[0].y > 400 &&
-      w.dodos[0].x < 1000,
-  },
+const scout = (x = 0, chosen = (d) => d.id === 0) => {
+  let hero;
+  return [
+    { tool: 'float', when: (d) => walking(d) && d.x >= x + 500 && chosen(d) && (hero = d) },
+    { tool: 'block', when: (d) => walking(d) && d !== hero && d.dir > 0 && d.x >= x + 560 },
+    {
+      tool: 'build',
+      when: (d) => d === hero && walking(d) && d.dir < 0 && d.y > 500 && d.x < x + 915,
+    },
+    {
+      tool: 'block',
+      when: (d) =>
+        d.state === 'block' && walking(hero) && hero.dir > 0 && hero.y > 400 && hero.x < x + 1000,
+    },
+  ];
+};
+/** One dodo climbs out of the pit, turns at the wall, mines back in, and lets the others bash on. */
+const escape = [
+  { tool: 'climb', when: reaches(0, 400) },
+  { tool: 'mine', when: (d) => walking(d) && d.dir < 0 && d.y < 340 && d.x < 880 },
+  { tool: 'bash', when: (d) => anyReaches(1060, 330)(d) },
 ];
 
 export const SOLUTIONS = [
@@ -108,14 +116,14 @@ export const SOLUTIONS = [
     { tool: 'bash', when: (d) => walking(d) && d.dir < 0 && d.y < 430 && d.y > 380 && d.x < 2430 },
   ],
   [
-    ...scout,
+    ...scout(),
     { place: ['port', 1340, 520] },
     { place: ['port', 2180, 340] },
     { tool: 'bash', when: anyReaches(1080, 530) },
     { tool: 'bash', when: anyReaches(2400, 350) },
   ],
   [
-    ...scout,
+    ...scout(),
     { place: ['tramp', 2067, 600] },
     { place: ['treb', 2440, 440, [3150, 380]] },
     { place: ['port', 3320, 370] },
@@ -124,5 +132,44 @@ export const SOLUTIONS = [
     { tool: 'build', when: anyReaches(1362, 530) },
     { tool: 'bash', when: (d) => walking(d) && d.y < 400 && d.x > 1610 },
     { tool: 'dig', when: anyReaches(3900, 340) },
+  ],
+  [
+    { place: ['port', 1280, 520] },
+    { place: ['port', 1980, 310] },
+    { place: ['treb', 2600, 520, [3300, 420]] },
+    { tool: 'mine', when: reaches(0, 680) },
+    { tool: 'mine', when: anyReaches(2040, 320) },
+  ],
+  [...escape, { place: ['treb', 1380, 320, [2150, 380]] }],
+  [
+    { place: ['treb', 1600, 320, [2350, 380]] },
+    { tool: 'block', when: reaches(0, 684) },
+    { tool: 'bomb', when: (d) => d.state === 'block' },
+    { tool: 'bomb', when: anyReaches(820, 250) },
+    { tool: 'build', when: anyReaches(1200, 430) },
+  ],
+  [
+    { tool: 'climb', when: reaches(0, 300) },
+    ...[1, 2, 3, 4].map((id) => ({ tool: 'climb', when: (d) => d.id === id })),
+    { tool: 'bomb', when: (d) => d.id === 0 && d.state === 'climb' && d.y < 446 },
+    ...[5, 6, 7, 8, 9, 10, 11].map((id) => ({ tool: 'climb', when: (d) => d.id === id })),
+    { tool: 'mine', when: (d) => walking(d) && d.dir > 0 && d.y < 380 && d.x > 1000 },
+    { tool: 'build', when: anyReaches(1480, 640) },
+  ],
+  [
+    ...escape,
+    { place: ['treb', 2110, 400, [2860, 440]] },
+    { tool: 'bomb', when: anyReaches(1280, 330) },
+    { tool: 'build', when: anyReaches(1700, 510) },
+  ],
+  [
+    ...escape,
+    { place: ['treb', 1440, 320, [2150, 220]] },
+    ...scout(2000, () => true),
+    { place: ['port', 3340, 520] },
+    { place: ['port', 4200, 340] },
+    { tool: 'bash', when: anyReaches(3080, 530) },
+    { tool: 'dig', when: anyReaches(4300, 350) },
+    { tool: 'bomb', when: anyReaches(4660, 530) },
   ],
 ];

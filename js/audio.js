@@ -203,6 +203,7 @@ export const audio = {
             at: this.ctx.currentTime + d,
           }),
         ),
+      tick: () => this.tone(880, 0.07, { type: 'square', vol: 0.1 }),
       nope: () => this.tone(170, 0.16, { type: 'square', to: 140, vol: 0.1 }),
       won: () =>
         [392, 523, 659, 784, 1047].forEach((n, i) =>

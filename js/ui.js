@@ -29,6 +29,7 @@ function shout(text, x, y) {
   $('shouts').append(s);
   setTimeout(() => s.remove(), 1100);
 }
+export const shoutText = shout;
 /** A random shout of a kind from `shouts` in lang/. */
 export const shoutOut = (kind, x, y) => shout(pick(t(`shouts.${kind}`)), x, y);
 
@@ -56,10 +57,11 @@ export function setState(state) {
 
 export function buildTools(onPick) {
   const { tools } = LEVELS[game.level];
+  $('hud').classList.toggle('many', Object.keys(tools).length > 8);
   $('tools').replaceChildren(
     ...TOOLS.filter(({ id }) => tools[id]).map((tool) => {
       const b = document.createElement('button'),
-        key = TOOLS.indexOf(tool) + 1;
+        { key } = tool;
       b.dataset.tool = tool.id;
       b.title = `${t(`tools.${tool.id}.name`)} (${key})`;
       b.innerHTML = `${ICONS[tool.id]}<kbd>${key}</kbd><span></span>`;
@@ -153,7 +155,7 @@ showSound();
 onLanguage(showSound);
 
 const KEY_HELP = [
-  ['1-8', 'tool'],
+  ['1-0, -', 'tool'],
   ['← →', 'look'],
   ['P', 'pause'],
   ['F', 'fast'],
@@ -168,9 +170,9 @@ export function showToolHelp(open) {
   $('toolHelp').hidden = !open;
   if (!open) return $('panelTools').focus({ preventScroll: true });
   $('toolList').replaceChildren(
-    ...TOOLS.map(({ id }, i) => {
+    ...TOOLS.map(({ id, key }) => {
       const li = document.createElement('li');
-      li.innerHTML = `${ICONS[id]}<div><b></b> <kbd>${i + 1}</kbd><p></p></div>`;
+      li.innerHTML = `${ICONS[id]}<div><b></b> <kbd>${key}</kbd><p></p></div>`;
       li.querySelector('b').textContent = t(`tools.${id}.name`);
       li.querySelector('p').textContent = t(`tools.${id}.text`);
       return li;

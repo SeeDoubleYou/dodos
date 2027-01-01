@@ -10,6 +10,9 @@ export const DODO_HEIGHT = 84;
 export const DIG_SPEED = 34;
 export const BASH_SPEED = 44;
 export const TUNNEL_RADIUS = 44;
+export const MINE_SPEED = 26; // both sideways and down
+export const CLIMB_SPEED = 48; // of a climber on a wall
+export const BOMB = { fuse: 3, crater: 72 };
 export const BRICK = { w: 44, h: 12, run: 22, count: 12, time: 0.5 };
 export const BOUNCE_HEIGHT = 260;
 export const BOUNCE_SPEED = 150;
@@ -37,7 +40,10 @@ export const RELEASE_EVERY = 1.5;
 
 export const TARGET = 42; // radius of the disc that marks where they land
 
-/** Toolbar order. Names and descriptions are in lang/. `on` says whether the tool is given to a dodo or placed on the ground. */
+/** The start of a level: the whole level on screen, then the camera moves in. The dodos wait. */
+export const INTRO = { hold: 1.5, zoom: 0.9 };
+
+/** Toolbar order. `key` is its key on the keyboard. Names and descriptions are in lang/. `on` says whether the tool is given to a dodo or placed on the ground. */
 export const TOOLS = [
   { id: 'dig', on: 'dodo' },
   { id: 'bash', on: 'dodo' },
@@ -47,4 +53,7 @@ export const TOOLS = [
   { id: 'port', on: 'ground' },
   { id: 'treb', on: 'ground' },
   { id: 'tramp', on: 'ground' },
-];
+  { id: 'climb', on: 'dodo' },
+  { id: 'bomb', on: 'dodo' },
+  { id: 'mine', on: 'dodo' },
+].map((tool, i) => ({ ...tool, key: '1234567890-'[i] }));

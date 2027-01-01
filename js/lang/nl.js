@@ -32,6 +32,12 @@ export default {
     'Heen en langzaam weer terug',
     'Ga jij maar eerst',
     'De grote terugkeer',
+    'Vanaf hier gaat het bergafwaarts',
+    'Buiklanding',
+    'Kort lontje',
+    'Eroverheen en weg',
+    'De ontsnappingskunstenaar',
+    'Alles uit de kast',
   ],
   /** Only for the first levels. After these the player is on their own. */
   lessons: [
@@ -114,6 +120,18 @@ export default {
     tramp: {
       name: 'Trampoline',
       text: 'Breekt een dodelijke val en gooit de dodo weer omhoog.',
+    },
+    climb: {
+      name: 'Klimmen',
+      text: 'Deze dodo klimt tegen elke muur op, ook tegen staal. Van een overhang valt hij terug.',
+    },
+    bomb: {
+      name: 'Ontploffen',
+      text: 'Deze dodo ontploft na drie seconden en neemt de grond om zich heen mee. Staal blijft staan. Het verdriet ook.',
+    },
+    mine: {
+      name: 'Schuin graven',
+      text: 'Geef het aan een dodo en die graaft een helling naar beneden. De rest kan er in beide richtingen over lopen.',
     },
   },
   keys: {
